@@ -27,7 +27,7 @@ export function drawScoreboard(ctx, state) {
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'left';
   ctx.fillText(`LIVE · LANEWARD CUP ${CUP_ROUNDS[state.cupRound || 0].name.toUpperCase()}`, x + 36, y + 20);
   ctx.textAlign = 'right'; ctx.fillStyle = '#9fd8ff';
-  ctx.fillText(state.phase === 'fulltime' ? 'FULL TIME' : state.phase === 'halftime' ? 'HALF TIME' : `${state.half === 1 ? '1ST' : '2ND'} HALF · ${DIFFICULTY[state.difficulty].name.toUpperCase()}`, x + w - 18, y + 20);
+  ctx.fillText(state.phase === 'fulltime' ? 'FULL TIME' : state.phase === 'halftime' ? 'HALF TIME' : `${state.half === 1 ? '1ST' : '2ND'} HALF · ${DIFFICULTY[state.difficulty].name.toUpperCase()}${state.weather === 'rain' ? ' · RAIN' : ''}`, x + w - 18, y + 20);
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 20px Arial';
   ctx.fillText(matchClockText(state), 640, y + 22);
   // Row 2: the score line.

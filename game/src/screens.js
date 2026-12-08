@@ -42,7 +42,7 @@ function panel(ctx, x, y, w, h) {
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.stroke();
 }
 export function drawMenu(ctx, state) {
-  panel(ctx, 210, 100, 860, 548);
+  panel(ctx, 210, 92, 860, 542);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 66px Arial'; ctx.fillText('LANEWARD', 640, 184);
   ctx.fillStyle = '#ffd166'; ctx.font = 'bold 21px Arial'; ctx.fillText('Shape the move. Beat the press. Own the lanes.', 640, 216);

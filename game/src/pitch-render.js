@@ -47,6 +47,17 @@ export function drawPitch(ctx, state) {
   const pool = ctx.createRadialGradient(mid.x, mid.y, 40, mid.x, mid.y, 560);
   pool.addColorStop(0, 'rgba(255,250,215,0.10)'); pool.addColorStop(1, 'rgba(255,250,215,0)');
   ctx.fillStyle = pool; ctx.fillRect(0, 0, 1280, 720);
+  // Rain sheen: shallow puddles catch the floodlights as pale streaks on the wet turf.
+  if (state.weather === 'rain') {
+    for (let i = 0; i < 16; i++) {
+      const px = x + 60 + ((i * 173.3) % (width - 120)), py = y + 30 + ((i * 211.7) % (height - 60));
+      const c = proj(px, py), w = (26 + (i % 4) * 9) * c.s;
+      ctx.fillStyle = 'rgba(190,225,255,0.10)';
+      ctx.beginPath(); ctx.ellipse(c.x, c.y, w, w * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(230,245,255,0.16)';
+      ctx.beginPath(); ctx.ellipse(c.x - w * 0.25, c.y - 1, w * 0.45, w * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   ctx.restore();
   drawMarkings(ctx, state);
   drawBoards(ctx);
@@ -119,7 +130,7 @@ function drawStadiumBowl(ctx) {
 
 export function drawFloodlights(ctx) {
   // Four pylons: the far pair towers over the stand, the near pair frames the shot.
-  const pylons = [[128, 34, 1], [1152, 34, 1], [26, 700, 0.7], [1254, 700, 0.7]];
+  const pylons = [[128, 34, 1], [1152, 34, 1], [22, 628, 0.7], [1258, 628, 0.7]];
   for (const [fx, fy, sc] of pylons) {
     const glow = ctx.createRadialGradient(fx, fy, 4, fx, fy, 300 * sc);
     glow.addColorStop(0, 'rgba(255,246,200,0.30)'); glow.addColorStop(1, 'rgba(255,246,200,0)');
@@ -204,4 +215,27 @@ export function drawBoards(ctx) {
   ctx.fillRect(b.x - 88, top + 3, 1.5, bot - top - 6);
   ctx.strokeStyle = 'rgba(255,209,102,0.55)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(a.x, top); ctx.lineTo(b.x, top); ctx.stroke();
+}
+
+// Sponsor hoardings along the near touchline, in front of the near crowd and above the
+// broadcast strip — the colourful row a TV picture carries under the pitch.
+export const SPONSOR_Y = 642, SPONSOR_H = 24;
+const SPONSORS = [
+  ['LANEWARD PARK', '#0a5c56', '#a7f3e8'],
+  ['KESTREL ALE', '#8a5a12', '#ffe9b0'],
+  ['NIGHT LEAGUE', '#1c3d6e', '#bcd8ff'],
+  ['LANTERN BOOTS', '#14532d', '#c8f7d4'],
+  ['HARBOUR AIR', '#3d4a6b', '#d7e4ff'],
+];
+export function drawSponsorBoards(ctx) {
+  const x0 = 40, x1 = 1240, gap = 6;
+  const bw = (x1 - x0 - gap * (SPONSORS.length - 1)) / SPONSORS.length;
+  ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+  SPONSORS.forEach(([label, bg, fg], i) => {
+    const bx = x0 + i * (bw + gap);
+    ctx.fillStyle = bg; ctx.fillRect(bx, SPONSOR_Y, bw, SPONSOR_H);
+    ctx.fillStyle = 'rgba(255,255,255,0.20)'; ctx.fillRect(bx, SPONSOR_Y, bw, 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(bx, SPONSOR_Y + SPONSOR_H - 3, bw, 3);
+    ctx.fillStyle = fg; ctx.fillText(label, bx + bw / 2, SPONSOR_Y + 17);
+  });
 }

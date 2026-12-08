@@ -33,7 +33,7 @@ export function drawTicker(ctx, state) {
 // Headline as a broadcast lower-third above the strip: gold rule, big line, one sub-line.
 export function drawHeadline(ctx, state) {
   if (!state.headline) return;
-  const w = 560, x = 640 - w / 2, y = STRIP_Y - 62;
+  const w = 560, x = 640 - w / 2, y = STRIP_Y - 88;
   ctx.fillStyle = 'rgba(4,16,26,0.92)';
   ctx.beginPath(); ctx.roundRect(x, y, w, 54, 6); ctx.fill();
   ctx.fillStyle = '#ffd166'; ctx.fillRect(x, y, 6, 54);
@@ -59,13 +59,13 @@ export function drawBanner(ctx, state) {
     ctx.fillText(state.banner.text === 'GOAL!' ? scoreLine(state) : (state.banner.sub || ''), 640, 386);
   } else {
     ctx.fillStyle = 'rgba(4,16,26,0.92)';
-    ctx.beginPath(); ctx.roundRect(380, STRIP_Y - 52, 520, 42, 6); ctx.fill();
-    ctx.fillStyle = '#ffd166'; ctx.fillRect(380, STRIP_Y - 52, 520, 3);
+    ctx.beginPath(); ctx.roundRect(380, STRIP_Y - 84, 520, 42, 6); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(380, STRIP_Y - 84, 520, 3);
     ctx.fillStyle = '#ffd166';
     const bannerText = `${state.banner.text} — ${state.banner.sub || ''}`;
     let bannerSize = 19;
     ctx.font = `bold ${bannerSize}px Arial`;
     while (bannerSize > 13 && ctx.measureText(bannerText).width > 500) { bannerSize -= 1; ctx.font = `bold ${bannerSize}px Arial`; }
-    ctx.fillText(bannerText, 640, STRIP_Y - 24);
+    ctx.fillText(bannerText, 640, STRIP_Y - 56);
   }
 }

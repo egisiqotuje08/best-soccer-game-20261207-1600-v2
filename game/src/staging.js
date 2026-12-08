@@ -13,8 +13,8 @@ export function place(state, id, fx, fy, facing = 0, stamina = 88) {
 }
 export function stageShot(state, kind) {
   resetKickoff(state, 'LAN');
-  state.formation = '4-3-3'; state.weather = 'clear'; state.setPiece = null;
-  const refSpot = pitchPoint(0.575, 0.56);
+  state.formation = '4-3-3'; state.weather = 'rain'; state.setPiece = null;
+  const refSpot = pitchPoint(0.59, 0.58);
   state.referee = { x: refSpot.x, y: refSpot.y, vx: 0, vy: 0 };
   state.score = { LAN: 2, PRE: 1 }; state.elapsed = MATCH_SECONDS * (67.4 / 90); state.half = 2;
   state.stats = {
@@ -28,9 +28,9 @@ export function stageShot(state, kind) {
   place(state, 'LAN-6', 0.44, 0.50, 0.1, 80); place(state, 'LAN-8', 0.52, 0.30, 0.1, 82); place(state, 'LAN-10', 0.54, 0.68, -0.1, 79);
   place(state, 'LAN-7', 0.87, 0.17, 0.3, 78); place(state, 'LAN-11', 0.85, 0.79, -0.3, 76);
   const striker = place(state, 'LAN-9', 0.80, 0.46, 0.05, 84);
-  place(state, 'PRE-1', 0.955, 0.44, Math.PI, 92); place(state, 'PRE-2', 0.86, 0.16, Math.PI, 64); place(state, 'PRE-4', 0.86, 0.34, Math.PI, 66);
+  place(state, 'PRE-1', 0.955, 0.44, Math.PI, 92); place(state, 'PRE-2', 0.86, 0.16, Math.PI, 64); place(state, 'PRE-4', 0.88, 0.30, Math.PI, 66);
   place(state, 'PRE-5', 0.88, 0.62, Math.PI, 62); place(state, 'PRE-3', 0.84, 0.84, Math.PI, 63);
-  place(state, 'PRE-6', 0.68, 0.48, Math.PI, 58); place(state, 'PRE-8', 0.64, 0.28, Math.PI, 60); place(state, 'PRE-10', 0.62, 0.70, Math.PI, 64);
+  place(state, 'PRE-6', 0.72, 0.47, Math.PI, 58); place(state, 'PRE-8', 0.64, 0.28, Math.PI, 60); place(state, 'PRE-10', 0.62, 0.70, Math.PI, 64);
   place(state, 'PRE-7', 0.56, 0.14, Math.PI, 61); place(state, 'PRE-11', 0.60, 0.74, Math.PI, 59); place(state, 'PRE-9', 0.38, 0.58, Math.PI, 72);
   state.activeId = 'LAN-9';
   if (kind === 'cover') {
@@ -107,7 +107,7 @@ export function stageShot(state, kind) {
     state.cupRound = 1; state.oppName = CUP_ROUNDS[1].opp; state.oppShort = CUP_ROUNDS[1].oppShort;
     state.score = { LAN: 0, PRE: 0 }; state.elapsed = 0; state.half = 1; state.scorers = [];
     state.stats = { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 } };
-    state.headline = null; state.banner = null; state.lastXg = null;
+    state.headline = null; state.banner = null; state.lastXg = null; state.weather = 'clear';
     state.commentary = 'Laneward march on: the Semi-final against Kestrel Athletic, who press harder still.';
     state.phase = 'menu';
   }

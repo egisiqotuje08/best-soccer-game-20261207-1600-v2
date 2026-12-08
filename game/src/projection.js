@@ -5,7 +5,7 @@
 import { PITCH } from './config.js';
 
 const TOP_Y = 80;    // screen height of the far touchline (LED boards sit above it)
-const BOT_Y = 720;   // screen height of the near touchline (runs under the broadcast strip)
+const BOT_Y = 640;   // screen height of the near touchline (sponsor hoardings + strip sit below it)
 const CX = 640;
 
 export function depthT(y) {

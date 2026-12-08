@@ -22,7 +22,7 @@ export function createCrowd(seed = 1) {
     }
   }
   // Near foreground: the backs of heads along the bottom edge, out of focus and dark.
-  for (let i = 0; i < 46; i++) fans.push({ x: 14 + i * 28 + rand() * 8, y: 663 + rand() * 3, row: 6, size: 2.3, near: true, ...pick() });
+  for (let i = 0; i < 46; i++) fans.push({ x: 14 + i * 28 + rand() * 8, y: 637 + rand() * 3, row: 6, size: 2.3, near: true, ...pick() });
   return fans;
 }
 export function crowdReact(state, energy) {
