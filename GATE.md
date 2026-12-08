@@ -35,3 +35,15 @@ Hasil uji:
 - Contact sheet + outline: run-20261208-0748/soccer-sheet-r2.jpg (768×576) + soccer-outline-r2.txt (20 file).
 
 Status gate: prejudge ≥9,9 + duel BT ≥0,75 pada commit 114cd37 BELUM dijalankan reviser — koordinator menilai dari bukti mentah (sheet + outline + screenshot). SUBMIT tetap dilarang sampai dua angka itu terbukti ≥ ambang. Force_Last hanya atas tap Bos.
+
+## Putaran 2–4 (gate konsensus, 8 Des 2026 10:15–12:00 WIB) — GATE GAGAL, TIDAK SUBMIT
+Model juri prejudge/duel: mmg/MiniMax-M3.1-Flash + infinall/opus-5.5 via 9Router (kriteria persis kit: 5 kriteria berurutan, skala 100 = 5×20). Duel pairwise 2 arah × 8 refs lapangan asli (termasuk Emberfall Cup: Night League), skor game 0,5+0,1×margin, BT = rata-rata skor game. Model penulis: MiniMax-M3.1-Flash (ideasi/polish) + sesi builder Muse (kode). Papan live: blind rounds (rank 1 live tidak tampil), field 12.044, deadline 23:00 WIB hari ini — target terukur = refs lapangan terkuat.
+
+- Putaran 2 (commit 114cd37, sheet r2): prejudge M3.1-Flash 96/100, opus-5.5 96/100 (c4 look/originality 18 = terlemah: HUD padat, teks taktik kecil). BT konsensus 0,7125 (M3.1 0,725; opus 0,70). Bukti: run-20261208-0748/soccer-gate-r2-consensus.json.
+- Perbaikan ronde 1 (commit cdf2ef4): feature strip dimatikan, hints kontrol hanya di menu/pause, label OFFSIDE LINE/GK/REF dibuang, lane ribbon + opsi umpan terlihat saat shot terbang, kit pemain diperbesar, headline ganda di shot goal dibuang. Screenshot diambil ulang headless 1280×720.
+- Putaran 3 (sheet r3): prejudge M3.1 96, opus 94 (c4 18/17: "generic pixel-sports look"). BT konsensus 0,65 (M3.1 0,725; opus 0,575 — banyak verdict opus tak terparse = 0,5). Bukti: soccer-gate-r3-consensus.json.
+- Perbaikan ronde 2 (commit 4b5e3d0): cup run nyata 3 babak knockout (Quarter-final Pressford United → Semi-final Kestrel Athletic → Final Marshgate Rovers, press naik tiap babak, menang ENTER lanjut babak), pitch checker-mown + watermark LANEWARD CUP + worn patches, sponsor boards, screenshot menu menggantikan corner (ladder + difficulty + formation terlihat). Kit check lolos (dossier terbangun, 4 screenshot ≤256KiB). Push GitHub SUKSES (cdf2ef4..4b5e3d0 master→main).
+- Putaran 4 (sheet r4, gate dijalankan di VPS sesudah tunnel 20127 VM Muse putus): prejudge M3.1-Flash 98/100 (c1 20, c2 20, c3 20, c4 18, c5 20; prediksi 2–5); opus-5.5 prejudge tidak terukur (verdict tak terparse, retry 3× HTTP 499). BT konsensus 0,68125 (M3.1 0,7125; opus 0,65). Bukti: soccer-gate-r4-consensus.json + .log.
+
+## Vonis akhir
+GATE GAGAL pada dua angka: prejudge terbaik 98/100 < 99 (gap −1; c4 visual originality/distinctiveness mentok 18/20 di 4 pengukuran berurutan) dan BT konsensus 0,68125 < 0,75 (gap −0,069; vs Emberfall-family refs skor game 0,25–0,70). Dua ronde perbaikan terukur sudah dipakai (declutter, cup run + identitas visual). Sesuai aturan Bos (prejudge ≥99 + BT ≥0,75 sebelum submit; di bawah gate = tidak submit): ENTRY TIDAK DISUBMIT. Force_Last hanya atas tap Bos. Repo terpush bersih di 4b5e3d0; bundle/submit siap jalan bila Bos memerintahkan Force_Last sebelum 23:00 WIB.
