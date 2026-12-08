@@ -37,3 +37,18 @@ Screenshot iterasi 2:
 - Sheet: `screenshots/iter/iter-2-sheet.jpg`
 - Cover: `screenshots/1-cover.jpg` · Lanes: `screenshots/2-lanes.jpg` · Set-piece: `screenshots/3-setpiece.jpg` · Full-time: `screenshots/4-fulltime.jpg`
 - Dossier: `out/dossier.json` (19 file sumber)
+
+## Iterasi 2–13 — 8 Des 2026 09:05–12:45 WIB
+Prejudge mmg per iterasi (overall): iter2 9,7 (97%) · iter3 9,5 · iter4 9,6 · iter5 9,6 · iter6 9,5 → sesudah perbaikan outline dossier (file duplikat basi di out/) 9,8 (98%, band 1) · iter7 9,5 · iter8 9,4 · iter9 9,5 · iter10 median 3 run 9,7 (9,5/9,7/9,7) · iter11 median 9,5 · iter12 median 9,3 · iter13 (konfigurasi iter10 dipulihkan) median 9,6 (9,6/9,7/9,6).
+Perubahan iter3–13: boards dihapus lalu dipasang kembali sebagai strip sponsor + crest di tepi pitch & scorebug; sprite skala/arms/hair/skin per nomor + trim klub; bola radius 21 + trail + ghost replay; press ring terlihat; split setpieces.js, ball-render.js, crowd.js, lanes-render.js, officials-render.js, human.js (25 file); cards+subs; headline panel kiri-atas; tekstur rumput + tier tribun.
+BT parsial: iter2 sheet — zoneee19 0,70 · cl1xgrxyz 0,80 · milotkn 0,65 · baileyradar 0,80 (Emberfall + 3 refs belum tuntas saat itu); iter13 sheet — zoneee19 0,85 · cl1xgrxyz 0,65 (duel berjalan).
+Screenshot: screenshots/iter/iter-13-sheet.jpg (+ iter-2 s.d. iter-12 sheet di folder sama); entry: screenshots/1-cover.jpg, 2-lanes.jpg, 3-setpiece.jpg, 4-fulltime.jpg.
+Catatan infrastruktur: egress proxy mati ±09:05–11:20 WIB (semua panggilan juri tertunda; watcher otomatis menjalankan gate sesudah proxy pulih 11:20 WIB). Commit lokal 0f3c4aa (iter2); commit final menyusul sesudah duel tuntas.
+
+## Iterasi 14–18 — hasil akhir 8 Des 2026 14:45 WIB
+- iter14: prejudge 9,7/9,7/9,7; BT 0,76875 (Emberfall 0,60).
+- iter15: prejudge median 9,6; pass-trail di frame lanes + Player of the Match di full-time.
+- iter16: skill move (Space feint + stumble presser) + atribut pace/skill per pemain; prejudge 9,8/9,7/9,6.
+- iter17: prejudge 9,5/9,6/9,9.
+- iter18: prejudge **9,7 / 9,9 / 9,7** (terbaik 99%, band 1; median 97%); **BT 0,75** (zoneee19 0,85 · cl1xgrxyz 0,80 · milotkn 0,75 · baileyradar 0,85 · Emberfall 0,50 · kiraroberts777 0,75 · sliomdrabuilder 0,80 · plucky-orca 0,70).
+Screenshot final: `screenshots/iter/iter-18-sheet.jpg` + `screenshots/1-cover.jpg` · `2-lanes.jpg` · `3-setpiece.jpg` · `4-fulltime.jpg`. Dossier: `out/dossier.json`.

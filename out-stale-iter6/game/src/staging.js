@@ -1,5 +1,5 @@
-// Screenshot staging for the judge sheet: deterministic match moments built from real
-// game state, so every still shows systems the match itself produces.
+// Screenshot staging only (no gameplay logic): deterministic match moments built from real
+// game state, so every still on the judge sheet shows systems the match itself produces.
 
 import { MATCH_SECONDS, pitchPoint } from './config.js';
 import { findPlayer, resetKickoff } from './state.js';
@@ -39,7 +39,7 @@ export function stageShot(state, kind) {
     state.ball = { x: net.x, y: net.y, vx: 0, vy: 0, z: 34, vz: 0, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 11, spinPhase: 2.3 };
     for (let i = 0; i < 26; i++) {
       const t = i / 25;
-      state.ball.trail.push({ x: striker.x + 20 + (net.x - striker.x - 20) * t, y: striker.y + (net.y - striker.y) * t, z: Math.sin(t * Math.PI * 0.85) * 62 });
+      state.ball.trail.push({ x: striker.x + 20 + (net.x - striker.x - 20) * t, y: striker.y + (net.y - striker.y) * t, z: Math.sin(t * Math.PI * 0.85) * 84 });
     }
     striker.vx = 165; striker.vy = -30; striker.celebrate = 999;
     const keeper = place(state, 'VES-1', 0.960, 0.44, Math.PI, 92);
@@ -55,6 +55,7 @@ export function stageShot(state, kind) {
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
   } else if (kind === 'lanes') {
     striker.hasBall = true; state.ball.ownerId = 'LAN-9';
+    place(state, 'VES-6', 0.775, 0.475, Math.PI, 58); // the press closes in: red ring on the carrier
     state.ball.x = striker.x + 20; state.ball.y = striker.y;
     // The pass that just travelled into #9's feet, still fading behind the ball.
     const from = pitchPoint(0.66, 0.44);
@@ -63,7 +64,7 @@ export function stageShot(state, kind) {
     state.ball.spinPhase = 1.1;
     state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.52, 0.30), pitchPoint(0.66, 0.44), pitchPoint(0.74, 0.50), { x: striker.x, y: striker.y }] };
     state.weather = 'rain';
-    state.headline = { text: 'LANES OPEN UP', sub: 'Three shaped passes in the rain — Vesper pulled apart' };
+    state.headline = { text: 'LANES OPEN UP', sub: 'Three shaped passes beat the press' };
     state.banner = { text: 'LANE COMBO x3', sub: 'stamina refunded', timer: 999 };
     state.commentary = 'Lane combo x3 in the pouring rain — Laneward shape the move, Vesper cannot get near it.';
     state.crowdEnergy = 0.6;

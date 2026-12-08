@@ -1,11 +1,14 @@
 // Match state: teams, ball, clock, score, combo ribbon and statistics.
 import { FORMATION_AWAY, FORMATION_HOME, FORMATIONS, MATCH_SECONDS, PITCH, TEAM_AWAY, TEAM_HOME, pitchPoint } from './config.js';
 
+const ROLE_ATTRS = { GK: { pace: 0.9, skill: 58 }, DF: { pace: 0.95, skill: 68 }, MF: { pace: 1.0, skill: 82 }, FW: { pace: 1.08, skill: 90 } };
 export function createPlayer(team, spec, index) {
   const home = pitchPoint(spec.x, spec.y);
   return { id: `${team.key}-${spec.number}`, team: team.key, role: spec.role, number: spec.number, index,
     x: home.x, y: home.y, homeX: home.x, homeY: home.y, vx: 0, vy: 0, facing: team.key === 'LAN' ? 0 : Math.PI,
-    stamina: 100, speed: spec.role === 'GK' ? 150 : 205, hasBall: false, pressTarget: null, celebrate: 0 };
+    stamina: 100, speed: spec.role === 'GK' ? 150 : 205, hasBall: false, pressTarget: null, celebrate: 0,
+    pace: (ROLE_ATTRS[spec.role] || ROLE_ATTRS.MF).pace, skill: (ROLE_ATTRS[spec.role] || ROLE_ATTRS.MF).skill + ((index * 7) % 9) - 4,
+    feintTimer: 0, stumble: 0 };
 }
 export function createMatchState(difficulty = 2) {
   const players = [

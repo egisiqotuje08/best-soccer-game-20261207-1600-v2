@@ -4,7 +4,7 @@ import { ballOwner } from './state.js';
 import { drainStamina, moveToward } from './players.js';
 import { passBall } from './passing.js';
 import { shootBall } from './ball.js';
-import { awardCard, awardFreeKick } from './rules.js';
+import { awardCard, awardFreeKick } from './setpieces.js';
 
 export function pressBallCarrier(state, presser, dt) {
   const owner = ballOwner(state);
@@ -12,7 +12,7 @@ export function pressBallCarrier(state, presser, dt) {
   const tired = presser.stamina < 12;
   moveToward(presser, owner.x, owner.y, dt, !tired);
   drainStamina(presser, STAMINA.pressDrain, dt);
-  if (distance(presser, owner) < 30 && !tired) {
+  if (distance(presser, owner) < 30 && !tired && presser.stumble <= 0 && owner.feintTimer <= 0) {
     // A tired presser lunges late: the referee whistles a free kick instead of a steal.
     const foulChance = (presser.stamina < 35 ? 0.30 : 0.10) * dt * 3.2;
     if (Math.random() < foulChance) { awardFreeKick(state, owner.team, owner.x, owner.y, presser); if (Math.random() < 0.45) awardCard(state, presser); return true; }

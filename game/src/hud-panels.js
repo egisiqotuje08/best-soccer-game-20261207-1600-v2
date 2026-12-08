@@ -13,9 +13,9 @@ export function fitText(ctx, text, maxWidth) {
 }
 
 export function drawHud(ctx, state, input) {
-  ctx.fillStyle = 'rgba(4,18,28,0.85)'; ctx.fillRect(0, 686, 1280, 34);
+  ctx.fillStyle = 'rgba(4,18,28,0.85)'; ctx.fillRect(0, 692, 1280, 28);
   ctx.fillStyle = '#e8f6ff'; ctx.font = '13px Arial'; ctx.textAlign = 'center';
-  ctx.fillText('WASD move · Mouse aim · Click pass · E through pass · Hold mouse/K: charged shot · Shift sprint/press · Q switch · F formation · T weather · P pause · R restart · 1/2/3 difficulty', 640, 708);
+  ctx.fillText('WASD move · Mouse aim · Click pass · E through pass · Hold mouse/K: charged shot · Shift sprint/press · Space feint · Q switch · F formation · T weather · P pause · R restart · 1/2/3 difficulty', 640, 710);
   if (state.charging) {
     const owner = ballOwner(state);
     if (owner) {
@@ -38,6 +38,7 @@ export function drawPlayerCard(ctx, state) {
   ctx.fillStyle = '#9fd8ff'; ctx.font = '12px Arial';
   const statusText = `${speedKmh} km/h · ${active.hasBall ? 'ON THE BALL' : 'LANE RUN'}`;
   ctx.fillText(statusText, 66, 594);
+  ctx.fillStyle = '#9fd8ff'; ctx.font = '11px Arial'; ctx.fillText(`PACE ${Math.round((active.pace || 1) * 88)} · SKILL ${active.skill || 70}`, 66, 606);
   if (state.combo.count >= 2) {
     ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11px Arial';
     ctx.fillText(`· COMBO x${state.combo.count}`, 66 + ctx.measureText(statusText).width + 6, 594);
@@ -70,7 +71,7 @@ export function drawTicker(ctx, state) {
   ctx.fillStyle = '#04121c'; ctx.fillRect(0, 650, 1280, 34);
   ctx.fillStyle = '#ff5d47'; ctx.beginPath(); ctx.arc(20, 667, 4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'left'; ctx.fillText('LIVE', 30, 671);
-  ctx.font = '14px Arial'; ctx.fillStyle = '#e8f6ff';
+  ctx.font = '16px Arial'; ctx.fillStyle = '#e8f6ff';
   ctx.fillText(fitText(ctx, state.commentary || '', (state.scorers || []).length ? 800 : 1180), 74, 672);
   const scorerText = (state.scorers || []).map((s) => `${s.team === 'LAN' ? TEAM_HOME.short : TEAM_AWAY.short} #${s.number} ${s.minute}'`).join('  ·  ');
   if (scorerText) { ctx.fillStyle = '#ffd166'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'right'; ctx.fillText(scorerText, 1268, 671); }

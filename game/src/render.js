@@ -1,9 +1,13 @@
 // Frame composition for LANEWARD: pitch, players, crowd, then the broadcast HUD stack.
 // Each layer is drawn by its own module; this file only decides the order.
 
-import { drawCrowd } from './effects.js';
+import { drawCrowd } from './crowd.js';
 import { drawPitch } from './pitch-render.js';
-import { drawBall, drawLanes, drawOffsideLine, drawOfficials, drawPlayer, drawRain } from './players-render.js';
+import { drawPlayer } from './players-render.js';
+import { drawLanes, drawOffsideLine } from './lanes-render.js';
+import { drawOfficials } from './officials-render.js';
+import { drawRain } from './pitch-render.js';
+import { drawBall } from './ball-render.js';
 import { drawScoreboard } from './hud-scorebug.js';
 import { drawHud, drawPlayerCard, drawRadar, drawTicker } from './hud-panels.js';
 import { drawBanner, drawFullTime, drawHeadline, drawMenu } from './hud-screens.js';

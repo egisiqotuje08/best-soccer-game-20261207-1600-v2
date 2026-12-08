@@ -2,13 +2,15 @@
 import { FORMATION_NAMES, clamp } from './config.js';
 import { applyFormation, ballOwner, createMatchState, findPlayer, resetKickoff } from './state.js';
 import { aimAngle, consumeFrameInput, createInput, moveVector, sprintHeld } from './input.js';
-import { movePlayer, separatePlayers, updateReferee } from './players.js';
+import { movePlayer, separatePlayers, updatePlayerTimers, updateReferee } from './players.js';
 import { passBall, throughPass } from './passing.js';
 import { ballOutOfPlay, integrateBall, shootBall } from './ball.js';
 import { runTeamAI } from './ai.js';
-import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBreak, stepSetPiece } from './rules.js';
+import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBreak } from './rules.js';
+import { stepSetPiece } from './setpieces.js';
 import { updateEffects } from './effects.js';
-import { stageShot } from './shots.js';
+import { stageShot } from './staging.js';
+import { humanStep, switchPlayer } from './human.js';
 import { renderFrame } from './render.js';
 import { createAudio, playGoalCrowd, playKick, playNet, playPass, playWhistle, setCrowdLevel, unlockAudio } from './audio.js';
 
@@ -24,33 +26,6 @@ state.seed = Number(params.get('seed') || 1);
 resetKickoff(state, 'LAN');
 state.phase = 'menu';
 
-function switchPlayer() {
-  const b = state.ball;
-  const candidates = state.players.filter((p) => p.team === 'LAN' && p.role !== 'GK' && p.id !== state.activeId)
-    .sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y));
-  if (candidates[0]) state.activeId = candidates[0].id;
-}
-function humanStep(dt) {
-  const active = findPlayer(state, state.activeId);
-  if (!active) return;
-  const owner = ballOwner(state);
-  const mv = moveVector(input);
-  if (mv.active) movePlayer(active, mv.x, mv.y, dt, sprintHeld(input));
-  else if (owner && owner.id === active.id) active.facing = aimAngle(input, active);
-  if (owner && owner.id === active.id) {
-    const aim = aimAngle(input, active);
-    if (input.clicked) { if (passBall(state, active, aim)) playPass(audio); }
-    else if (input.rightClicked || input.pressed.has('e')) { if (throughPass(state, active, aim)) playPass(audio); }
-    if (input.mouseDown || input.keys.has('k')) { state.charging = true; state.charge = clamp(state.charge + dt * 1.6, 0, 1); }
-    else if (state.charging) { shootBall(state, active, aim, state.charge); playKick(audio, state.charge); state.charging = false; state.charge = 0; }
-  } else if (state.charging) { state.charging = false; state.charge = 0; }
-  if (input.pressed.has('q')) switchPlayer();
-  if (!owner || owner.team !== 'LAN') {
-    const nearest = state.players.filter((p) => p.team === 'LAN' && p.role !== 'GK')
-      .sort((a, c) => Math.hypot(a.x - state.ball.x, a.y - state.ball.y) - Math.hypot(c.x - state.ball.x, c.y - state.ball.y))[0];
-    if (nearest && !mv.active) state.activeId = nearest.id;
-  }
-}
 function step(dt) {
   if (input.pressed.has('p') && state.phase === 'play') state.paused = !state.paused;
   if (input.pressed.has('r') || (state.phase === 'fulltime' && input.pressed.has('enter'))) {
@@ -83,11 +58,12 @@ function step(dt) {
     return;
   }
   if (state.phase !== 'play') return;
-  humanStep(dt);
+  humanStep(state, input, audio, dt);
   if (state.phase !== 'play') return; // an offside flag can stop play mid-frame
   runTeamAI(state, dt, sprintHeld(input));
   if (state.phase !== 'play') return;
   stepSetPiece(state, dt);
+  updatePlayerTimers(state, dt);
   separatePlayers(state.players);
   integrateBall(state, dt);
   const goal = checkGoal(state);

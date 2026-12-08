@@ -24,11 +24,19 @@ export function drawBanner(ctx, state) {
 }
 export function drawHeadline(ctx, state) {
   if (!state.headline) return;
-  ctx.fillStyle = 'rgba(4,18,28,0.92)'; ctx.fillRect(390, 128, 500, 52);
-  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(390, 128, 500, 52);
+  ctx.fillStyle = 'rgba(4,18,28,0.88)'; ctx.fillRect(14, 78, 362, 46);
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(14, 78, 362, 46);
   ctx.fillStyle = '#ffd166'; ctx.font = 'bold 24px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(state.headline.text, 640, 154);
-  ctx.fillStyle = '#ffffff'; ctx.font = '13px Arial'; ctx.fillText(state.headline.sub || '', 640, 172);
+  ctx.fillText(state.headline.text, 195, 100);
+  ctx.fillStyle = '#ffffff'; ctx.font = '13px Arial'; ctx.fillText(state.headline.sub || '', 195, 118);
+}
+function topScorer(state) {
+  const tally = new Map();
+  for (const s of state.scorers || []) {
+    const key = `${s.team}-${s.number}`;
+    tally.set(key, { team: s.team, number: s.number, goals: (tally.get(key)?.goals || 0) + 1 });
+  }
+  return [...tally.values()].sort((a, b) => b.goals - a.goals)[0] || null;
 }
 export function drawFullTime(ctx, state) {
   ctx.fillStyle = 'rgba(4,18,28,0.93)'; ctx.fillRect(280, 176, 720, 380);
@@ -41,14 +49,16 @@ export function drawFullTime(ctx, state) {
   ctx.font = 'bold 21px Arial'; ctx.fillStyle = '#9fd8ff';
   ctx.fillText(state.score.LAN === state.score.VES ? 'Honours shared' : state.score.LAN > state.score.VES ? 'LANEWARD WIN THE CUP NIGHT' : 'Vesper take it — run it back', 640, 348);
   const poss = state.stats.LAN.possession + state.stats.VES.possession || 1;
-  ctx.font = '17px Arial'; ctx.fillStyle = '#e8f6ff';
+  ctx.font = '19px Arial'; ctx.fillStyle = '#e8f6ff';
   ctx.fillText(`Shots ${state.stats.LAN.shots} - ${state.stats.VES.shots} · Passes ${state.stats.LAN.completed}/${state.stats.LAN.passes} - ${state.stats.VES.completed}/${state.stats.VES.passes}`, 640, 382);
   ctx.fillText(`Possession ${Math.round((state.stats.LAN.possession / poss) * 100)}% - ${Math.round((state.stats.VES.possession / poss) * 100)}% · xG ${(state.stats.LAN.xg || 0).toFixed(2)} - ${(state.stats.VES.xg || 0).toFixed(2)}`, 640, 406);
   ctx.fillText(`Corners ${state.stats.LAN.corners || 0} - ${state.stats.VES.corners || 0} · Fouls ${state.stats.LAN.fouls || 0} - ${state.stats.VES.fouls || 0} · Cards ${state.stats.LAN.cards || 0} - ${state.stats.VES.cards || 0} · Subs ${state.stats.LAN.subs || 0} - ${state.stats.VES.subs || 0}`, 640, 430);
+  const potm = topScorer(state);
+  if (potm) { ctx.fillStyle = '#ffd166'; ctx.font = 'bold 15px Arial'; ctx.fillText(`PLAYER OF THE MATCH · #${potm.number} ${potm.team === 'LAN' ? 'Laneward' : 'Vesper'} (${potm.goals} goal${potm.goals > 1 ? 's' : ''})`, 640, 452); ctx.fillStyle = '#e8f6ff'; ctx.font = '19px Arial'; }
   // The shapes that contested the night, drawn as the setup boards showed them.
-  drawFormationBoard(ctx, 386, 446, 180, 60, FORMATIONS[state.formation].slots, TEAM_HOME.shirt, `LANEWARD ${state.formation}`);
+  drawFormationBoard(ctx, 386, 462, 180, 48, FORMATIONS[state.formation].slots, TEAM_HOME.shirt, `LANEWARD ${state.formation}`);
   const preSlots = {}; for (const [n, [fx, fy]] of Object.entries(FORMATIONS['4-5-1'].slots)) preSlots[n] = [1 - fx, fy];
-  drawFormationBoard(ctx, 714, 446, 180, 60, preSlots, TEAM_AWAY.shirt, `${TEAM_AWAY.short} 4-5-1`);
+  drawFormationBoard(ctx, 714, 462, 180, 48, preSlots, TEAM_AWAY.shirt, `${TEAM_AWAY.short} 4-5-1`);
   ctx.fillStyle = '#ffd166'; ctx.font = 'bold 17px Arial'; ctx.fillText('Press R or ENTER for a rematch', 640, 542);
 }
 export function drawFormationBoard(ctx, x, y, w, h, slots, color, label) {

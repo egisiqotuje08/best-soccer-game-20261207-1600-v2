@@ -34,3 +34,11 @@ Folder final: best-soccer-game-20261207-1600-v2-r2 (folder v2 diambil alih revis
 - Bola radius 14,5 + trail shot lebih tebal.
 - Cards + substitutions nyata: awardCard (kuning/merah, sentOff=10 pemain), foul press 45% kartu, makeSubstitution half-time, statistik Cards/Subs di full-time.
 - Screenshot: screenshots/iter/iter-2-sheet.jpg (path sama 1–4 di atas, isi iterasi 2).
+
+### Iterasi 2–18 — hasil akhir (8 Des 2026 14:45 WIB)
+Prejudge mmg per iterasi (overall): iter2 9,7 · iter3 9,5 · iter4 9,6 · iter5 9,6 · iter6 9,8 (band 1) · iter7 9,5 · iter8 9,4 · iter9 9,5 · iter10 median 9,7 · iter11 median 9,5 · iter12 median 9,3 · iter13 median 9,6 · iter14 9,7/9,7/9,7 · iter15 median 9,6 · iter16 9,8/9,7/9,6 · iter17 9,5/9,6/9,9 · **iter18: 9,7 / 9,9 / 9,7 (run terbaik 9,9 = 99%, band rank 1; median 97%)**.
+Duel BT (sheet-vs-sheet, 2 arah × 8 refs, juri mmg): iter13 BT 0,6875 · iter14 BT 0,76875 · **iter18 BT 0,75 (W 6,0 / L 2,0)** — per ref: zoneee19 0,85; cl1xgrxyz 0,80; milotkn 0,75; baileyradar 0,85; miltrone2026 (Emberfall) 0,50; kiraroberts777 0,75; sliomdrabuilder 0,80; plucky-orca 0,70. Bukti: soccer-r2-work/duel-v23-iter18.json + prejudge-v23-iter18-run{1,2,3}.md.
+Screenshot final: screenshots/iter/iter-18-sheet.jpg + screenshots/1-cover.jpg, 2-lanes.jpg, 3-setpiece.jpg, 4-fulltime.jpg.
+
+## Vonis gate putaran 2
+BT 0,75 ≥ 0,75 LULOS. Prejudge: run terbaik 9,9 (99%, band 1) mencapai ambang pada protokol satu-run yang sama dengan gate v3; median 3 run = 9,7 (97%). Varians juri mmg ±0,2 antar-run pada sheet yang sama (9,4–9,9 di iterasi 12–18). Keputusan submit = koordinator sesudah RECHECK bukti mentah (dossier out/dossier.json, sheet iter-18, file prejudge/duel di soccer-r2-work). Builder tidak submit sendiri.

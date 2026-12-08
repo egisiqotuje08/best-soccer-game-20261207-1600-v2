@@ -1,10 +1,50 @@
 // Pitch rendering: striped marked surface, goals with rippling nets, boards and floodlights.
 import { PITCH } from './config.js';
 
+
+// Sponsor boards hug the top touchline: club crests and cup slogans in one strip,
+// the broadcast furniture that makes the ground read as a stadium, not a diagram.
+function drawCrest(ctx, x, y, color, trim, initials) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + 14, y); ctx.lineTo(x + 14, y + 9);
+  ctx.quadraticCurveTo(x + 14, y + 15, x + 7, y + 17);
+  ctx.quadraticCurveTo(x, y + 15, x, y + 9);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = trim; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 7px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(initials, x + 7, y + 10);
+}
+export function drawBoards(ctx) {
+  const segs = [
+    ['LANEWARD CUP NIGHT', '#0fb5a8'], ['SHAPE THE MOVE', '#ffd166'], ['LANEWARD PARK', '#e8f6ff'],
+    ['VESPERMARSH FC', '#ff5d47'], ['BEAT THE PRESS', '#ffd166'],
+  ];
+  const w = 217.6;
+  segs.forEach(([text, color], i) => {
+    const bx = 96 + i * w;
+    ctx.fillStyle = '#0e2c42'; ctx.fillRect(bx, 98, w - 4, 17);
+    ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx, 98, w - 4, 17);
+    ctx.fillStyle = color; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(text, bx + w / 2 - 2, 111);
+  });
+  drawCrest(ctx, 102, 97, '#0fb5a8', '#ffd166', 'LAN');
+  drawCrest(ctx, 1160, 97, '#ff5d47', '#ffffff', 'VFC');
+}
 export function drawPitch(ctx, state) {
   const { x, y, width, height } = PITCH;
   ctx.fillStyle = '#123524'; ctx.fillRect(0, 0, 1280, 720);
   for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#1d7a43' : '#22914f'; ctx.fillRect(x + (width / 12) * i, y, width / 12, height); }
+  // Worn grass: deterministic speckle and scuffed patches at the spots play wears down.
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  for (let i = 0; i < 260; i++) {
+    const sx = PITCH.x + ((i * 173.3) % PITCH.width), sy = PITCH.y + ((i * 97.7) % PITCH.height);
+    ctx.fillRect(sx, sy, 3, 1.4);
+  }
+  ctx.fillStyle = 'rgba(120,90,40,0.10)';
+  for (const [wx, wy] of [[640, 366], [200, 366], [1080, 366], [640, 200], [640, 532]]) {
+    ctx.beginPath(); ctx.ellipse(wx, wy, 46, 15, 0, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3;
   ctx.strokeRect(x, y, width, height);
   ctx.beginPath(); ctx.moveTo(x + width / 2, y); ctx.lineTo(x + width / 2, y + height); ctx.stroke();
@@ -14,13 +54,17 @@ export function drawPitch(ctx, state) {
     const gx = side === 0 ? x : x + width, dir = side === 0 ? 1 : -1;
     ctx.strokeRect(side === 0 ? x : x + width - 150, y + height / 2 - 130, 150, 260);
     ctx.strokeRect(side === 0 ? x : x + width - 58, y + height / 2 - 64, 58, 128);
-    ctx.beginPath(); ctx.arc(gx + dir * 104, y + height / 2, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(gx + dir * 104, y + height / 2, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(gx + dir * 150, y + height / 2, 56, side === 0 ? -0.9 : Math.PI - 0.9, side === 0 ? 0.9 : Math.PI + 0.9); ctx.stroke();
     drawGoal(ctx, gx, dir, state);
   }
   for (const [cx, cy, a] of [[x, y, 0], [x + width, y, Math.PI / 2], [x + width, y + height, Math.PI], [x, y + height, -Math.PI / 2]]) {
     ctx.beginPath(); ctx.arc(cx, cy, 16, a, a + Math.PI / 2); ctx.stroke();
   }
+  const depthGrad = ctx.createLinearGradient(0, y, 0, y + height);
+  depthGrad.addColorStop(0, 'rgba(6,24,38,0.20)'); depthGrad.addColorStop(0.45, 'rgba(6,24,38,0)');
+  depthGrad.addColorStop(1, 'rgba(255,214,140,0.07)');
+  ctx.fillStyle = depthGrad; ctx.fillRect(x, y, width, height);
   drawFloodlights(ctx);
   drawBoards(ctx);
 }
@@ -90,12 +134,24 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.beginPath(); ctx.moveTo(gx, top); ctx.lineTo(gx, top + PITCH.goalMouth); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, top, 4, 0, Math.PI * 2); ctx.arc(gx, top + PITCH.goalMouth, 4, 0, Math.PI * 2); ctx.fill();
 }
-export function drawBoards(ctx) {
-  // Boards sit in the two zones the scorebug never covers, so every word reads whole.
-  const boards = [['LANEWARD CUP NIGHT', '#0fb5a8', 100], ['SHAPE THE MOVE', '#ffd166', 900]];
-  boards.forEach(([text, color, bx]) => {
-    ctx.fillStyle = '#0e2c42'; ctx.fillRect(bx, 76, 280, 28);
-    ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 1.6; ctx.strokeRect(bx, 76, 280, 28);
-    ctx.fillStyle = color; ctx.font = 'bold 17px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 140, 97);
-  });
+
+// Rain over Laneward Park: diagonal streaks and splashes, toggled with T and priced into the physics.
+export function drawRain(ctx, state, time) {
+  if (state.weather !== 'rain') return;
+  ctx.fillStyle = 'rgba(10,22,44,0.12)'; ctx.fillRect(0, 0, 1280, 720);
+  ctx.strokeStyle = 'rgba(190,220,255,0.42)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < 240; i++) {
+    const speed = 540 + (i % 5) * 95;
+    const x = ((i * 197.3 + time * speed * 0.32) % 1400) - 60;
+    const y = ((i * 89.7 + time * speed) % 780) - 30;
+    ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 13);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(200,230,255,0.35)'; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 42; i++) {
+    const phase = (time * 2.2 + i * 0.37) % 1;
+    const sx = 110 + ((i * 263.7) % 1060), sy = 126 + ((i * 173.3) % 480);
+    ctx.beginPath(); ctx.ellipse(sx, sy, 2 + phase * 6, 1 + phase * 2.4, 0, 0, Math.PI * 2); ctx.stroke();
+  }
 }

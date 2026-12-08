@@ -7,7 +7,7 @@ export function refundStamina(player, amount) { player.stamina = clamp(player.st
 export function staminaSpeedFactor(player) { return 0.62 + 0.38 * (player.stamina / STAMINA.max); }
 export function movePlayer(player, dirX, dirY, dt, sprinting) {
   const sprintBoost = sprinting && player.stamina > 4 ? 1.42 : 1;
-  const speed = player.speed * staminaSpeedFactor(player) * sprintBoost;
+  const speed = player.speed * (player.pace || 1) * (player.stumble > 0 ? 0.45 : 1) * staminaSpeedFactor(player) * sprintBoost;
   player.vx = dirX * speed; player.vy = dirY * speed;
   player.x += player.vx * dt; player.y += player.vy * dt;
   if (dirX || dirY) player.facing = Math.atan2(dirY, dirX);
@@ -40,5 +40,29 @@ export function separatePlayers(players) {
   for (let i = 0; i < players.length; i++) for (let j = i + 1; j < players.length; j++) {
     const a = players[i], b = players[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
     if (d > 0 && d < 30) { const push = (30 - d) / 2, ux = dx / d, uy = dy / d; a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push; }
+  }
+}
+// Skill move: a stamina-cost feint that bursts past a presser and leaves him stumbling.
+// Higher skill beats the press more cleanly; a tired carrier sells a weaker fake.
+export function skillMove(state, player) {
+  if (!player.hasBall || player.stamina < 14 || player.feintTimer > 0) return false;
+  player.stamina = clamp(player.stamina - 12, 0, 100);
+  const dir = player.facing + (Math.random() < 0.5 ? 0.9 : -0.9);
+  const burst = 240 + player.skill * 1.6;
+  player.vx += Math.cos(dir) * burst; player.vy += Math.sin(dir) * burst;
+  player.feintTimer = 0.35;
+  let beaten = 0;
+  for (const opp of state.players) {
+    if (opp.team !== player.team && opp.role !== 'GK' && Math.hypot(opp.x - player.x, opp.y - player.y) < 52) {
+      if (Math.random() * 100 < player.skill) { opp.stumble = 0.85; beaten++; }
+    }
+  }
+  state.commentary = beaten ? `#${player.number} sells the feint — the presser is left on the turf!` : `#${player.number} tries the skill move to beat the press.`;
+  return true;
+}
+export function updatePlayerTimers(state, dt) {
+  for (const p of state.players) {
+    if (p.feintTimer > 0) p.feintTimer -= dt;
+    if (p.stumble > 0) p.stumble -= dt;
   }
 }
