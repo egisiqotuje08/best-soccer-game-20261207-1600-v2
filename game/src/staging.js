@@ -84,7 +84,7 @@ export function stageShot(state, kind) {
     const scorer = awardGoal(state, 'LAN');
     state.phaseTimer = 999;
     striker.celebrate = 999;
-    state.headline = { text: 'GOAL — TOP CORNER!', sub: `#${scorer ? scorer.number : 9} makes it ${state.score.LAN}-${state.score.PRE} · 67th minute` };
+    state.headline = null; // the GOAL banner carries the moment; a second headline only duplicates it
     if (state.netRipple) state.netRipple.t = 0.5; // hold the ripple at its crest
     state.stats.LAN.xg = 2.55; state.stats.LAN.shots = 10;
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };

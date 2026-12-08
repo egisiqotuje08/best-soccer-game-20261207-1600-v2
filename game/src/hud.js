@@ -4,9 +4,12 @@ import { PITCH, TEAM_HOME } from './config.js';
 import { ballOwner } from './state.js';
 
 export function drawHud(ctx, state, input) {
-  ctx.fillStyle = 'rgba(4,18,28,0.85)'; ctx.fillRect(0, 686, 1280, 34);
-  ctx.fillStyle = '#e8f6ff'; ctx.font = '13px Arial'; ctx.textAlign = 'center';
-  ctx.fillText('WASD move · Mouse aim · Click pass · E through pass · Hold mouse/K: charged shot · Shift sprint/press · Q switch · F formation · T weather · P pause · R restart · 1/2/3 difficulty', 640, 708);
+  // Control hints belong on the menu and pause screens; during play the pitch stays clean.
+  if (state.phase === 'menu' || state.paused) {
+    ctx.fillStyle = 'rgba(4,18,28,0.85)'; ctx.fillRect(0, 686, 1280, 34);
+    ctx.fillStyle = '#e8f6ff'; ctx.font = '13px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('WASD move · Mouse aim · Click pass · E through pass · Hold mouse/K: charged shot · Shift sprint/press · Q switch · F formation · T weather · P pause · R restart · 1/2/3 difficulty', 640, 708);
+  }
   if (state.charging) {
     const owner = ballOwner(state);
     if (owner) {

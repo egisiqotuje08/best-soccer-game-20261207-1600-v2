@@ -47,11 +47,8 @@ export function drawScoreboard(ctx, state) {
   ctx.fillStyle = '#cfe8ff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'right';
   ctx.fillText(`CORNERS ${state.stats.LAN.corners || 0}–${state.stats.PRE.corners || 0} · FOULS ${state.stats.LAN.fouls || 0}–${state.stats.PRE.fouls || 0} · ${state.formation} · ${state.weather === 'rain' ? 'RAIN' : 'CLEAR'}`, x + w - 14, stripY + 7);
 }
-// Slim feature strip under the scorebug so the cover names the live systems at a glance.
+// The scorebug strip already carries xG, corners, fouls and formation; a second
+// text bar under it only crowds the pitch, so the feature strip stays off in play.
 export function drawFeatureStrip(ctx, state) {
-  if (state.phase === 'menu' || state.phase === 'fulltime') return;
-  ctx.fillStyle = 'rgba(4,18,28,0.92)'; ctx.fillRect(340, 96, 600, 22);
-  ctx.strokeStyle = 'rgba(255,209,102,0.75)'; ctx.lineWidth = 1.5; ctx.strokeRect(340, 96, 600, 22);
-  ctx.fillStyle = '#ffd166'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(featureStripText(state), 640, 112);
+  return;
 }

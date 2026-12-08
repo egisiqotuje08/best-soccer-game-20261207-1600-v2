@@ -31,7 +31,6 @@ export function drawPlayer(ctx, p, state, time) {
     ctx.strokeStyle = team.shorts; ctx.lineWidth = 10;
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - dir * 26, p.y + 12); ctx.stroke();
     ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(p.x + dir * 13, p.y - 12, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center'; ctx.fillText('GK', p.x, p.y + 30);
     return;
   }
   ctx.strokeStyle = '#e8b98a'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
@@ -40,16 +39,16 @@ export function drawPlayer(ctx, p, state, time) {
   ctx.strokeStyle = team.socks; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(p.x - 6 + stride, p.y + 13 - bounce); ctx.lineTo(p.x - 6 + stride * 1.2, p.y + 19 - bounce); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(p.x + 6 - stride, p.y + 13 - bounce); ctx.lineTo(p.x + 6 - stride * 1.2, p.y + 19 - bounce); ctx.stroke();
-  ctx.fillStyle = team.shorts; ctx.fillRect(p.x - 11, p.y + 2 - bounce, 22, 9);
+  ctx.fillStyle = team.shorts; ctx.fillRect(p.x - 13, p.y + 3 - bounce, 26, 10);
   ctx.fillStyle = shirt;
-  ctx.beginPath(); ctx.roundRect(p.x - 14, p.y - 15 - bounce, 28, 19, 6); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(p.x - 16.5, p.y - 17 - bounce, 33, 22, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(8,30,40,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.fillStyle = shirtDark;
-  for (const sx of [-9, -2, 5]) ctx.fillRect(p.x + sx, p.y - 14 - bounce, 4, 17);
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(p.x - 14, p.y - 15 - bounce, 28, 3);
-  ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(p.x, p.y - 20 - bounce, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.arc(p.x, p.y - 23 - bounce, 6.8, Math.PI, Math.PI * 2); ctx.fill();
-  ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center';
+  for (const sx of [-11, -2.5, 6]) ctx.fillRect(p.x + sx, p.y - 16 - bounce, 4.5, 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(p.x - 16.5, p.y - 17 - bounce, 33, 3.5);
+  ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(p.x, p.y - 23 - bounce, 9.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.arc(p.x, p.y - 26.5 - bounce, 8, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.font = 'bold 19px Arial'; ctx.textAlign = 'center';
   ctx.strokeStyle = '#10222e'; ctx.lineWidth = 4;
   ctx.strokeText(String(p.number), p.x, p.y - 1 - bounce);
   ctx.fillStyle = team.number; ctx.fillText(String(p.number), p.x, p.y - 1 - bounce);
@@ -117,17 +116,32 @@ export function drawBall(ctx, state) {
   }
 }
 export function drawLanes(ctx, state) {
+  // The combo ribbon (the passes that built this move) shows even while a shot flies.
+  if (state.combo.ribbon.length > 1 && state.phase !== 'menu' && state.phase !== 'fulltime') {
+    ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
+    state.combo.ribbon.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke();
+    for (const pt of state.combo.ribbon) { ctx.fillStyle = 'rgba(255,209,102,0.9)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+  }
   const owner = ballOwner(state);
-  if (!owner || owner.team !== 'LAN' || state.phase !== 'play') return;
+  if (!owner || owner.team !== 'LAN' || state.phase !== 'play') {
+    // While a LAN shot flies, faint lanes from the shooter mark the options he turned down.
+    const shooter = state.players.find((p) => p.id === state.ball.shotBy);
+    if (shooter && shooter.team === 'LAN' && state.phase === 'play') {
+      const mates = state.players.filter((p) => p.team === 'LAN' && p.id !== shooter.id && p.role !== 'GK')
+        .sort((a, b) => Math.hypot(a.x - shooter.x, a.y - shooter.y) - Math.hypot(b.x - shooter.x, b.y - shooter.y)).slice(0, 2);
+      for (const mate of mates) {
+        ctx.strokeStyle = 'rgba(124,252,155,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(shooter.x, shooter.y); ctx.lineTo(mate.x, mate.y); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(mate.x, mate.y, 10, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    return;
+  }
   for (const lane of visibleLanes(state, owner)) {
     ctx.strokeStyle = lane.openness > 0.55 ? 'rgba(124,252,155,0.85)' : 'rgba(255,209,102,0.65)';
     ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
     ctx.beginPath(); ctx.moveTo(owner.x, owner.y); ctx.lineTo(lane.lead.x, lane.lead.y); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(lane.lead.x, lane.lead.y, 9, 0, Math.PI * 2); ctx.stroke();
-  }
-  if (state.combo.ribbon.length > 1) {
-    ctx.strokeStyle = 'rgba(255,209,102,0.9)'; ctx.lineWidth = 5; ctx.beginPath();
-    state.combo.ribbon.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke();
   }
 }
 // The offside line tracks the second-last defender; its label reads at cover size.
@@ -144,8 +158,10 @@ export function drawOffsideLine(ctx, state) {
   ctx.beginPath(); ctx.moveTo(lineX, PITCH.y); ctx.lineTo(lineX, PITCH.y + PITCH.height); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = state.phase === 'offside' ? '#ff5d47' : '#ffd166';
   ctx.beginPath(); ctx.moveTo(lineX, PITCH.y - 2); ctx.lineTo(lineX - 10, PITCH.y - 16); ctx.lineTo(lineX + 10, PITCH.y - 16); ctx.fill();
+  // The line and its marker speak for themselves; a text label appears only on an offside call.
+  if (state.phase !== 'offside') return;
   ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center';
-  const label = state.phase === 'offside' ? 'OFFSIDE' : 'OFFSIDE LINE';
+  const label = 'OFFSIDE';
   const lw = ctx.measureText(label).width + 22;
   const labelX = clamp(lineX, PITCH.x + lw / 2 + 4, PITCH.x + PITCH.width - lw / 2 - 4);
   ctx.fillStyle = 'rgba(4,18,28,0.85)'; ctx.fillRect(labelX - lw / 2, PITCH.y + 8, lw, 25);
@@ -171,8 +187,6 @@ function drawOfficialFigure(ctx, x, y, time, flagUp) {
 export function drawOfficials(ctx, state, time) {
   const ref = state.referee;
   drawOfficialFigure(ctx, ref.x, ref.y, time);
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-  ctx.fillText('REF', ref.x, ref.y + 27);
   const lanLine = offsideLineX(state, 'LAN'), preLine = offsideLineX(state, 'PRE');
   // Linesmen patrol just inside the touchlines so neither figure is clipped by the frame.
   drawOfficialFigure(ctx, lanLine, PITCH.y + 20, time, state.phase === 'offside' && state.offsideCall && state.offsideCall.team === 'LAN');
