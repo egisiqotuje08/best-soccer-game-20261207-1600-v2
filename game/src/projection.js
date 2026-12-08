@@ -17,9 +17,8 @@ export function scaleXAt(t) {
 }
 
 export function figureScale(t) {
-  // Bigger crafted figures that read instantly at 768px sheet width, while near-side players
-  // still never swamp the pitch. Raised baseline + spread for a stronger near-to-far read.
-  return 1.04 + 0.36 * t;
+  // Players read as crafted figures at sheet size without near-side giants hiding the pitch.
+  return 0.92 + 0.30 * t;
 }
 
 export function proj(x, y) {
