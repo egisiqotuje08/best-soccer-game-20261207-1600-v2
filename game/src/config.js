@@ -26,6 +26,14 @@ export const DIFFICULTY = {
   3: { name: 'Legend', aiSpeed: 1.06, pressRange: 185, shotError: 0.06 },
 };
 export const STAMINA = { max: 100, sprintDrain: 16, pressDrain: 22, recover: 7, passRefund: 6, comboRefund: 12 };
+// Selectable Laneward formations: home slots by shirt number, chosen with F in the cup setup.
+export const FORMATIONS = {
+  '4-5-1': { blurb: 'shape and patience', slots: { 1: [0.035, 0.50], 2: [0.18, 0.14], 4: [0.16, 0.38], 5: [0.16, 0.62], 3: [0.18, 0.86], 6: [0.34, 0.50], 8: [0.42, 0.30], 10: [0.42, 0.70], 7: [0.48, 0.12], 11: [0.48, 0.88], 9: [0.58, 0.50] } },
+  '4-3-3': { blurb: 'front three, hunt lanes', slots: { 1: [0.035, 0.50], 2: [0.18, 0.14], 4: [0.16, 0.38], 5: [0.16, 0.62], 3: [0.18, 0.86], 6: [0.36, 0.50], 8: [0.44, 0.30], 10: [0.44, 0.70], 7: [0.60, 0.16], 11: [0.60, 0.84], 9: [0.62, 0.50] } },
+  '4-4-2': { blurb: 'two strikers, balanced', slots: { 1: [0.035, 0.50], 2: [0.18, 0.14], 4: [0.16, 0.38], 5: [0.16, 0.62], 3: [0.18, 0.86], 6: [0.36, 0.42], 8: [0.42, 0.58], 7: [0.46, 0.12], 11: [0.46, 0.88], 10: [0.56, 0.36], 9: [0.58, 0.62] } },
+  '3-5-2': { blurb: 'wingbacks own the flanks', slots: { 1: [0.035, 0.50], 2: [0.17, 0.22], 4: [0.15, 0.50], 5: [0.17, 0.78], 3: [0.34, 0.08], 7: [0.34, 0.92], 6: [0.38, 0.50], 8: [0.46, 0.30], 10: [0.46, 0.70], 11: [0.58, 0.38], 9: [0.58, 0.62] } },
+};
+export const FORMATION_NAMES = Object.keys(FORMATIONS);
 export const BALL = { radius: 13, friction: 0.32, passSpeed: 520, shotSpeed: 760, gravity: 900 };
 export function pitchPoint(fx, fy) { return { x: PITCH.x + fx * PITCH.width, y: PITCH.y + fy * PITCH.height }; }
 export function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }

@@ -1,8 +1,18 @@
-// Ball physics and shooting: the pass travels, the shot rises with height and shadow.
+// Ball physics and shooting: the pass travels, the shot rises and spins with height and shadow.
 import { BALL, PITCH, clamp } from './config.js';
 import { ballOwner } from './state.js';
 import { completePass } from './passing.js';
 
+// Expected goals for one shot, from its distance to goal and the angle the goal mouth subtends:
+// close and square-on is a big chance, long and tight-angled is a small one.
+export function computeShotXg(shooter) {
+  const goalX = shooter.team === 'LAN' ? PITCH.x + PITCH.width : PITCH.x;
+  const postTop = 366 - PITCH.goalMouth / 2, postBottom = 366 + PITCH.goalMouth / 2;
+  const angle = Math.abs(Math.atan2(postBottom - shooter.y, goalX - shooter.x) - Math.atan2(postTop - shooter.y, goalX - shooter.x));
+  const distMetres = Math.hypot(goalX - shooter.x, 366 - shooter.y) / 10.36; // pitch is 105 m long
+  const openness = clamp(angle / 0.85, 0, 1);
+  return clamp(0.03 + 0.92 * Math.exp(-0.1 * distMetres) * (0.22 + 0.78 * openness), 0.02, 0.92);
+}
 export function shootBall(state, shooter, aim, charge) {
   const power = clamp(charge, 0.15, 1);
   const staminaFactor = 0.7 + 0.3 * (shooter.stamina / 100);
@@ -11,11 +21,12 @@ export function shootBall(state, shooter, aim, charge) {
   state.ball.vx = Math.cos(aim) * speed; state.ball.vy = Math.sin(aim) * speed;
   state.ball.vz = 260 + 420 * power; state.ball.z = Math.max(state.ball.z, 3);
   state.ball.shotBy = shooter.id; state.ball.passTargetId = null;
+  state.ball.spin = (shooter.team === 'LAN' ? 1 : -1) * (6 + power * 9); // curl the render can show
   state.stats[shooter.team].shots += 1; state.lastTouch = shooter.team;
-  const goalX = shooter.team === 'LAN' ? PITCH.x + PITCH.width : PITCH.x;
-  const distGoal = Math.hypot(goalX - shooter.x, 366 - shooter.y);
-  state.stats[shooter.team].xg = (state.stats[shooter.team].xg || 0) + clamp(0.85 - distGoal / 1500, 0.04, 0.8);
-  state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — it is rising toward the corner!`;
+  const xg = computeShotXg(shooter);
+  state.stats[shooter.team].xg = (state.stats[shooter.team].xg || 0) + xg;
+  state.lastXg = { team: shooter.team, value: xg, timer: 2.4 };
+  state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — xG ${xg.toFixed(2)}, rising toward the corner!`;
   return true;
 }
 export function integrateBall(state, dt) {
@@ -28,9 +39,13 @@ export function integrateBall(state, dt) {
   b.x += b.vx * dt; b.y += b.vy * dt;
   b.z += b.vz * dt; b.vz -= BALL.gravity * dt;
   if (b.z <= 0) { b.z = 0; b.vz = Math.abs(b.vz) > 160 ? -b.vz * 0.42 : 0; }
-  const drag = Math.exp(-BALL.friction * dt * (b.z > 2 ? 0.35 : 1));
+  const rainFriction = state.weather === 'rain' ? 1.35 : 1; // rain holds the ball up on the turf
+  const drag = Math.exp(-BALL.friction * rainFriction * dt * (b.z > 2 ? 0.35 : 1));
   b.vx *= drag; b.vy *= drag;
-  b.trail.push({ x: b.x, y: b.y, z: b.z }); if (b.trail.length > 26) b.trail.shift();
+  // Spin curls a struck ball in flight and winds the panel pattern the render draws.
+  if (b.spin) { b.vy += b.spin * dt * (b.z > 2 ? 14 : 5); b.spinPhase = (b.spinPhase || 0) + b.spin * dt * 2.4; b.spin *= Math.exp(-dt * 0.7); }
+  else b.spinPhase = (b.spinPhase || 0) + Math.hypot(b.vx, b.vy) * dt * 0.03;
+  b.trail.push({ x: b.x, y: b.y, z: b.z }); if (b.trail.length > 34) b.trail.shift();
   tryReceive(state);
 }
 export function tryReceive(state) {

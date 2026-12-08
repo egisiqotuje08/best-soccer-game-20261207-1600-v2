@@ -12,8 +12,12 @@ A complete 11v11 soccer game for the desktop browser: Laneward FC (teal) vs Pres
 - **Lane combos refund stamina** — chain three shaped passes and the combo ribbon pays your stamina back. Chasing the ball drains it.
 - **A real team press** — hold Shift while defending and your nearest players press the carrier together; tired pressers fail.
 - **Shots that rise** — hold to charge, aim with the mouse: the ball climbs with height and a shrinking shadow, keepers dive and parry.
-- **A crowd that reacts** — stands bounce, confetti falls and the scoreboard flips when the ball crosses the line.
-- Per-player stamina bars, three difficulty levels (Amateur / Pro / Legend), pause, restart, procedural sound — no downloads, no network.
+- **A crowd that reacts** — a packed stand surges in a travelling jump wave with scarves aloft, confetti falls and the net ripples where the shot struck it when the ball crosses the line.
+- **Layered procedural audio** — a filtered-noise crowd bed that swells as attacks build, kick thumps, net-ripple flutters and whistle blasts, all synthesized with WebAudio.
+- **Expected goals (xG)** — every shot is priced from its distance and the angle of the goal mouth; the scorebug runs a live xG race and flashes each shot's xG.
+- **Offside, referee and linesmen** — a live dashed offside line tracks the second-last defender; a pass to a man beyond it raises the flag, the whistle blows and play restarts with a free kick. The referee shadows play and both linesmen patrol the touchlines.
+- **Cup setup: formations and weather** — pick Laneward's shape (4-5-1 / 4-3-3 / 4-4-2 / 3-5-2, F) on the setup boards before kickoff; toggle rain (T) and the wet ball skids slower while streaks and splashes cross the floodlights.
+- Per-player stamina bars, three difficulty levels (Amateur / Pro / Legend), pause, restart — no downloads, no network.
 
 ## Controls
 
@@ -25,4 +29,4 @@ Static files only: serve `game/` with any static server, or run `node serve.ts` 
 
 ## Source layout
 
-One job per file: `config` constants, `state` match state, `input` keyboard/mouse, `players` movement+stamina, `passing` lanes/combos, `ball` physics/shooting, `ai` press/shape/keeper, `rules` goals/clock, `render` pitch/kits/scoreboard, `effects` crowd/confetti, `audio` procedural sound, `main` loop.
+One job per file: `config` constants, `state` match state, `input` keyboard/mouse, `players` movement+stamina, `passing` lanes/combos, `ball` physics/shooting/xG, `ai` press/shape/keeper, `rules` goals/clock, `pitch-render` pitch/goals/floodlights, `render` kits/ball/scoreboard, `effects` crowd/confetti/net ripple, `audio` layered procedural sound, `main` loop.

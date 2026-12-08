@@ -1,6 +1,6 @@
 // Passing into lanes: directional pass with receiver lead, through pass to space, lane combos.
 import { BALL, STAMINA, clamp, distance } from './config.js';
-import { teammatesOf } from './state.js';
+import { awardOffside, isOffsidePosition, offsideLineX, teammatesOf } from './state.js';
 import { refundStamina } from './players.js';
 
 export function laneOpenness(state, from, to) {
@@ -19,7 +19,9 @@ export function findLaneReceiver(state, passer, aim) {
     const lead = { x: mate.x + mate.vx * 0.35, y: mate.y + mate.vy * 0.35 };
     const angle = Math.atan2(lead.y - passer.y, lead.x - passer.x);
     let diff = Math.abs(angle - aim); if (diff > Math.PI) diff = 2 * Math.PI - diff;
-    const score = laneOpenness(state, passer, lead) * 2 - diff * 1.4 - distance(passer, lead) / 900;
+    // A receiver beyond the offside line is a wasted pass: the lane picker steers clear of him.
+    const offsidePenalty = isOffsidePosition(state, mate, passer.team) ? 1.7 : 0;
+    const score = laneOpenness(state, passer, lead) * 2 - diff * 1.4 - distance(passer, lead) / 900 - offsidePenalty;
     if (score > bestScore) { bestScore = score; best = { mate, lead }; }
   }
   return best;
@@ -27,11 +29,18 @@ export function findLaneReceiver(state, passer, aim) {
 export function passBall(state, passer, aim, through = false) {
   const pick = findLaneReceiver(state, passer, aim);
   if (!pick) return false;
+  // Offside is judged the moment the pass is played: a receiver beyond the line stops play.
+  if (isOffsidePosition(state, pick.mate, passer.team)) {
+    state.stats[passer.team].passes += 1;
+    awardOffside(state, passer.team, offsideLineX(state, passer.team));
+    return true;
+  }
   const target = through
     ? { x: pick.lead.x + Math.cos(aim) * 130, y: pick.lead.y + Math.sin(aim) * 130 }
     : pick.lead;
   const d = Math.max(30, distance(passer, target));
-  const speed = BALL.passSpeed * (through ? 1.12 : 1) * clamp(d / 260, 0.75, 1.25);
+  const rainDrag = state.weather === 'rain' ? 0.93 : 1; // a wet ball skids slower off the boot
+  const speed = BALL.passSpeed * (through ? 1.12 : 1) * clamp(d / 260, 0.75, 1.25) * rainDrag;
   state.ball.ownerId = null; passer.hasBall = false;
   state.ball.vx = ((target.x - passer.x) / d) * speed;
   state.ball.vy = ((target.y - passer.y) / d) * speed;

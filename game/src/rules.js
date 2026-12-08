@@ -2,7 +2,7 @@
 import { MATCH_SECONDS, PITCH, clamp } from './config.js';
 import { resetKickoff } from './state.js';
 import { gainPossession } from './ball.js';
-import { crowdReact } from './effects.js';
+import { crowdReact, triggerNetRipple } from './effects.js';
 
 export function checkGoal(state) {
   const b = state.ball, mouthTop = 366 - PITCH.goalMouth / 2, mouthBottom = 366 + PITCH.goalMouth / 2;
@@ -21,6 +21,7 @@ export function awardGoal(state, teamKey) {
   state.commentary = `GOAL! #${scorer ? scorer.number : 9} scores for ${teamKey === 'LAN' ? 'Laneward' : 'Pressford'} — the crowd is on its feet!`;
   state.banner = { text: 'GOAL!', sub: `${teamKey === 'LAN' ? 'Laneward FC' : 'Pressford United'} ${state.score.LAN} - ${state.score.PRE}`, timer: 2.4 };
   crowdReact(state, teamKey === 'LAN' ? 1 : 0.55);
+  triggerNetRipple(state, teamKey, state.ball.y); // the mesh snaps taut where the ball struck it
   state.kickoffTeam = teamKey === 'LAN' ? 'PRE' : 'LAN';
   return scorer;
 }
@@ -55,7 +56,23 @@ export function endMatch(state) {
   state.banner = { text: 'FULL TIME', sub: winner, timer: 999 };
   crowdReact(state, state.score.LAN >= state.score.PRE ? 1 : 0.4);
 }
+// Offside restart: the defending side takes a free kick from the line where the flag went up.
+export function freeKickRestart(state) {
+  const call = state.offsideCall;
+  const defending = call && call.team === 'LAN' ? 'PRE' : 'LAN';
+  const rx = clamp(call ? call.x : 640, PITCH.x + 30, PITCH.x + PITCH.width - 30);
+  const ry = clamp(state.ball.y, PITCH.y + 30, PITCH.y + PITCH.height - 30);
+  const taker = state.players.filter((p) => p.team === defending && p.role !== 'GK')
+    .sort((a, c) => Math.hypot(a.x - rx, a.y - ry) - Math.hypot(c.x - rx, c.y - ry))[0];
+  taker.x = rx; taker.y = ry;
+  state.ball.x = rx; state.ball.y = ry; state.ball.z = 0; state.ball.shotBy = null;
+  gainPossession(state, taker);
+  state.offsideCall = null;
+  state.phase = 'play'; state.phaseTimer = 0;
+  state.banner = { text: 'FREE KICK', sub: `${defending === 'LAN' ? 'Laneward' : 'Pressford'} restart from the offside line`, timer: 0.9 };
+}
 export function resumeAfterBreak(state) {
   if (state.phase === 'goal') resetKickoff(state, state.kickoffTeam || 'LAN');
   else if (state.phase === 'halftime') resetKickoff(state, 'PRE');
+  else if (state.phase === 'offside') freeKickRestart(state);
 }

@@ -25,6 +25,17 @@ export function keepOnPitch(player) {
   player.x = clamp(player.x, PITCH.x - 14, PITCH.x + PITCH.width + 14);
   player.y = clamp(player.y, PITCH.y - 10, PITCH.y + PITCH.height + 10);
 }
+// The referee shadows play from a diagonal, always in view of the ball and the offside line.
+export function updateReferee(state, dt) {
+  const ref = state.referee, b = state.ball;
+  const tx = clamp(b.x - 150, PITCH.x + 30, PITCH.x + PITCH.width - 30);
+  const ty = clamp(b.y + 120, PITCH.y + 30, PITCH.y + PITCH.height - 30);
+  const dx = tx - ref.x, dy = ty - ref.y, d = Math.hypot(dx, dy);
+  const speed = d > 240 ? 320 : 190;
+  if (d > 8) { ref.vx = (dx / d) * speed; ref.vy = (dy / d) * speed; ref.x += ref.vx * dt; ref.y += ref.vy * dt; }
+  else { ref.vx = 0; ref.vy = 0; }
+  return ref;
+}
 export function separatePlayers(players) {
   for (let i = 0; i < players.length; i++) for (let j = i + 1; j < players.length; j++) {
     const a = players[i], b = players[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
