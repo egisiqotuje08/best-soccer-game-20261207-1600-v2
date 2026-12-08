@@ -66,7 +66,9 @@ export function createCrowd(seed = 1) {
   return fans;
 }
 
-export function crowdReact(state, energy) {
+// Round 8: confetti denser and concentrated toward the scoring end. scoreX is the
+// screen-x of the goal that was scored into; confetti biases toward it.
+export function crowdReact(state, energy, scoreX = 640) {
   state.crowdEnergy = Math.max(state.crowdEnergy, energy);
   let s = (state.seed || 1) * 104729 + Math.round(energy * 1000);
   const rand = () => {
@@ -75,17 +77,22 @@ export function crowdReact(state, energy) {
   };
 
   state.confetti = [];
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 260; i++) {
+    // Bias the spawn toward the scoring end while still raining across the arc.
+    const bias = rand() * rand(); // skew toward 0
+    const cx = scoreX + (rand() - 0.5) * 520;
+    const x = cx * (1 - bias) + (145 + rand() * 990) * bias;
     state.confetti.push({
-      x: 145 + rand() * 990,
-      y: 58 + rand() * 92,
-      vx: (rand() - 0.5) * 76,
-      vy: 54 + rand() * 138,
+      x: Math.max(60, Math.min(1220, x)),
+      y: 48 + rand() * 96,
+      vx: (rand() - 0.5) * 82 + (640 - scoreX) * -0.04,
+      vy: 58 + rand() * 150,
       rot: rand() * Math.PI,
-      color: ['#ffd166', '#12c9b8', '#ff6a4d', '#ffffff'][i % 4],
-      life: 2.4,
+      color: ['#ffd166', '#12c9b8', '#ff6a4d', '#ffffff', '#ffd166'][i % 5],
+      life: 2.6,
     });
   }
+  state.surgeX = scoreX;
 }
 
 export function triggerNetRipple(state, side, impactY) {
@@ -292,13 +299,44 @@ function drawConfetti(ctx, state) {
   }
 }
 
+function drawSurgeBand(ctx, state, time, energy) {
+  if (energy <= 0.45) return;
+
+  const centre = Number.isFinite(state.surgeX) ? state.surgeX : 640;
+  const travel = ((time * 190) % 620) - 310;
+  const x = Math.max(130, Math.min(1150, centre + travel));
+  const alpha = Math.min(0.72, 0.2 + (energy - 0.45) * 0.9);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  const glow = ctx.createLinearGradient(x - 190, 0, x + 190, 0);
+  glow.addColorStop(0, 'rgba(255,209,102,0)');
+  glow.addColorStop(0.36, `rgba(255,209,102,${alpha * 0.28})`);
+  glow.addColorStop(0.5, `rgba(255,238,181,${alpha})`);
+  glow.addColorStop(0.64, `rgba(18,201,184,${alpha * 0.25})`);
+  glow.addColorStop(1, 'rgba(255,209,102,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 190, 16, 380, 47);
+
+  ctx.strokeStyle = `rgba(255,232,166,${alpha})`;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const px = x - 180 + i * 9;
+    const py = 39 + Math.sin(i * 0.48 - time * 7) * 4;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawCrowd(ctx, state, time) {
   if (!state.crowd) state.crowd = createCrowd(state.seed);
 
   const energy = state.crowdEnergy;
   const surgeAmp = energy * energy * 15.5;
 
-  // Back-row colour cards first, then people on top.
   drawTifoCards(ctx, energy, time);
 
   for (const fan of state.crowd) {
@@ -309,14 +347,14 @@ export function drawCrowd(ctx, state, time) {
     drawFan(ctx, fan, jump, surge, time);
   }
 
+  drawSurgeBand(ctx, state, time, energy);
   drawLaneWardBanner(ctx, energy, time);
 
-  // Far-stand wave strokes: amber crests make a goal surge readable in stills.
   if (energy > 0.45) {
     ctx.save();
-    ctx.globalAlpha = Math.min(0.32, (energy - 0.35) * 0.42);
+    ctx.globalAlpha = Math.min(0.48, (energy - 0.35) * 0.58);
     ctx.strokeStyle = '#ffd166';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.8;
     for (let r = 0; r < 3; r++) {
       ctx.beginPath();
       for (let i = 0; i <= 44; i++) {

@@ -1,6 +1,7 @@
 // Pitch rendering: midnight stadium bowl, emerald diagonal mowing, amber floodlight pools,
 // LED boards and dimensional goals. The identity is built to read in a 1280x720 frame and
-// remain unmistakable in a 768px contact sheet.
+// remain unmistakable in a 768px contact sheet. Signature: amber goal frames + a giant
+// "LANEWARD" mown into the near touchline turf.
 import { PITCH } from './config.js';
 import { proj, projLine, projRectPath } from './projection.js';
 
@@ -90,6 +91,10 @@ export function drawPitch(ctx, state) {
     ctx.stroke();
   }
 
+  // Giant tonal LANEWARD mown into the near-touchline turf — the singular signature,
+  // darker/lighter green only, drawn under the markings so it never fights the lines.
+  drawMownWordmark(ctx);
+
   // Warm floodlight pools and lane-like sheens.
   for (const [sx, sw, alpha] of [[x + 92, 280, 0.13], [x + 520, 300, 0.10], [x + 770, 270, 0.12]]) {
     const a = proj(sx, y), b = proj(sx + sw, y + height);
@@ -161,16 +166,64 @@ export function drawPitch(ctx, state) {
   ctx.strokeRect(10.5, 10.5, 1259, 699);
 }
 
+// Signature: "LANEWARD" mown into the turf along the near touchline, inside the pitch.
+// Tonal only (darker/lighter green), low alpha, drawn before markings so the white lines
+// always sit on top and stay crisp. Deterministic block letters on a projected baseline.
+function drawMownWordmark(ctx) {
+  const { x, y, width, height } = PITCH;
+  // 5x7 block glyphs — only the letters we need.
+  const G = {
+    L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+    A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+    N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+    E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+    W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+    R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+    D: ['11100', '10010', '10001', '10001', '10001', '10010', '11100'],
+  };
+  const word = 'LANEWARD';
+  const baseY = y + height - 42;          // just inside the near touchline
+  const cell = 7.6;                       // logical units per block cell
+  const glyphW = 5 * cell, gap = cell * 1.5;
+  const totalW = word.length * glyphW + (word.length - 1) * gap;
+  const startX = x + (width - totalW) / 2;
+
+  for (let gi = 0; gi < word.length; gi++) {
+    const rows = G[word[gi]];
+    const gx = startX + gi * (glyphW + gap);
+    for (let r = 0; r < 7; r++) {
+      for (let col = 0; col < 5; col++) {
+        if (rows[r][col] !== '1') continue;
+        const lx = gx + col * cell;
+        const ly = baseY + r * cell;
+        const p1 = proj(lx, ly), p2 = proj(lx + cell, ly);
+        const p3 = proj(lx + cell, ly + cell), p4 = proj(lx, ly + cell);
+        // Alternate tone per cell for a mown ribbed look; very subtle.
+        const lighter = (r + col) % 2 === 0;
+        ctx.fillStyle = lighter ? 'rgba(210,255,205,0.055)' : 'rgba(0,30,15,0.07)';
+        quad(ctx, [p1, p2, p3, p4]);
+        ctx.fill();
+      }
+    }
+  }
+}
+
 function drawMownCupEmblem(ctx) {
   const { x, y, width, height } = PITCH;
   const cx = x + width / 2;
   const cy = y + height / 2;
   const c = proj(cx, cy);
   ctx.save();
-  ctx.globalAlpha = 0.12;
+  ctx.globalAlpha = 0.16;
   ctx.strokeStyle = '#d4f8ce';
   ctx.lineWidth = 2.2;
   projectedCirclePath(ctx, cx, cy, 54, 42);
+  ctx.stroke();
+
+  // Amber ring accent around the emblem — part of the singular identity.
+  ctx.strokeStyle = AMBER;
+  ctx.lineWidth = 2.4;
+  projectedCirclePath(ctx, cx, cy, 60, 42);
   ctx.stroke();
 
   const cup = [
@@ -194,7 +247,7 @@ function drawMownCupEmblem(ctx) {
   ctx.moveTo(r1.x, r1.y); ctx.quadraticCurveTo(r2.x, r2.y, r3.x, r3.y); ctx.quadraticCurveTo(r4.x, r4.y, r1.x, r1.y);
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(255,209,102,0.32)';
+  ctx.fillStyle = 'rgba(255,209,102,0.34)';
   ctx.beginPath();
   ctx.ellipse(c.x, c.y + 6, 88 * c.s, 35 * c.s, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -412,10 +465,11 @@ export function drawFloodlights(ctx) {
 }
 
 // Net bulge at a point: strongest at the impact height, cresting then easing away.
+// Round 8: amplitude up ~30% so the goal moment punches in a still.
 function netBulge(ripple, dir, py) {
   if (!ripple) return 0;
   const rise = Math.sin(Math.min(1, ripple.t / 1.0) * Math.PI);
-  const amp = 40 * rise * Math.exp(-Math.max(0, ripple.t - 0.5) * 0.95);
+  const amp = 52 * rise * Math.exp(-Math.max(0, ripple.t - 0.5) * 0.95);
   const falloff = Math.exp(-Math.pow((py - ripple.y) / 34, 2));
   return -dir * amp * falloff * (0.72 + 0.28 * Math.cos((py - ripple.y) * 0.16 - ripple.t * 11));
 }
@@ -466,7 +520,26 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.lineTo(bBot.x, bBot.y);
   ctx.stroke();
 
-  ctx.strokeStyle = '#ffffff';
+  // Signature amber goal frame: a soft amber glow behind the posts + crossbar, then the
+  // amber frame itself. No other entry has amber posts — this reads instantly in the sheet.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,209,102,0.30)';
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(fTop.x, fTop.y);
+  ctx.lineTo(fBot.x, fBot.y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(fTop.x, fTop.y);
+  ctx.lineTo(bTop.x, bTop.y);
+  ctx.lineTo(bBot.x, bBot.y);
+  ctx.lineTo(fBot.x, fBot.y);
+  ctx.stroke();
+  ctx.restore();
+
+  // Amber front posts + crossbar.
+  ctx.strokeStyle = AMBER;
   ctx.lineWidth = 4.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -474,6 +547,7 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.lineTo(fBot.x, fBot.y);
   ctx.stroke();
 
+  // Amber side-bars (depth frame).
   ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.moveTo(fTop.x, fTop.y);
@@ -482,16 +556,24 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.lineTo(fBot.x, fBot.y);
   ctx.stroke();
 
-  ctx.fillStyle = '#fff';
+  // Bright inner highlight so the amber posts gleam.
+  ctx.strokeStyle = 'rgba(255,244,214,0.85)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(fTop.x, fTop.y, 4.6, 0, Math.PI * 2);
-  ctx.arc(fBot.x, fBot.y, 4.6, 0, Math.PI * 2);
+  ctx.moveTo(fTop.x, fTop.y);
+  ctx.lineTo(fBot.x, fBot.y);
+  ctx.stroke();
+
+  ctx.fillStyle = AMBER;
+  ctx.beginPath();
+  ctx.arc(fTop.x, fTop.y, 5.0, 0, Math.PI * 2);
+  ctx.arc(fBot.x, fBot.y, 5.0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(255,209,102,0.85)';
+  ctx.fillStyle = 'rgba(255,244,214,0.9)';
   ctx.beginPath();
-  ctx.arc(fTop.x, fTop.y, 1.7, 0, Math.PI * 2);
-  ctx.arc(fBot.x, fBot.y, 1.7, 0, Math.PI * 2);
+  ctx.arc(fTop.x, fTop.y, 1.9, 0, Math.PI * 2);
+  ctx.arc(fBot.x, fBot.y, 1.9, 0, Math.PI * 2);
   ctx.fill();
 
   if (ripple && ripple.t < 0.58) {

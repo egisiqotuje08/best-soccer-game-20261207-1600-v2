@@ -94,14 +94,19 @@ function drawKitPattern(ctx, p, gk) {
     ctx.fillRect(-9, -42, 19, 3.5);
     ctx.fillRect(-9, -29, 19, 2);
   } else if (p.team === 'LAN') {
+    // Home: bolder amber diagonal sash.
     ctx.strokeStyle = AMBER;
-    ctx.lineWidth = 4.5;
-    ctx.beginPath(); ctx.moveTo(-10, -43); ctx.lineTo(9, -25); ctx.stroke();
+    ctx.lineWidth = 6.5;
+    ctx.beginPath(); ctx.moveTo(-11, -44); ctx.lineTo(10, -24); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-11, -44); ctx.lineTo(10, -24); ctx.stroke();
   } else {
-    ctx.fillStyle = 'rgba(255,255,255,.94)';
-    ctx.fillRect(-10, -36, 21, 5);
-    ctx.fillStyle = 'rgba(255,255,255,.35)';
-    ctx.fillRect(-10, -29, 21, 1.5);
+    // Away: coral with a thick white hoop.
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fillRect(-10, -37, 21, 6.5);
+    ctx.fillStyle = 'rgba(255,255,255,.4)';
+    ctx.fillRect(-10, -30, 21, 1.6);
   }
 }
 function groundRing(ctx, c, color, outer) {
@@ -133,29 +138,43 @@ export function drawPlayer(ctx, p, state, time) {
   const speed = Math.hypot(p.vx || 0, p.vy || 0);
   const run = speed > 18;
   const phase = Math.sin(time * 10.5 + p.number * 1.61);
-  const bounce = p.celebrate > 0
+  const celebrating = p.celebrate > 0 || state.phase === 'goal';
+  const bounce = celebrating
     ? Math.abs(Math.sin(time * 9 + p.number)) * 7
     : run ? Math.abs(Math.cos(time * 10.5 + p.number * 1.61)) * 1.3 : 0;
 
+  // Ground shadows scale with the larger figures but stay proportional.
   ctx.fillStyle = 'rgba(0,0,0,.18)';
   ctx.beginPath(); ctx.ellipse(c.x + 6 * s, c.y + 24 * s, 24 * s, 6.8 * s, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,.28)';
   ctx.beginPath(); ctx.ellipse(c.x + 2 * s, c.y + 23 * s, 16 * s, 4.5 * s, 0, 0, Math.PI * 2); ctx.fill();
 
   if (p.id === state.activeId && p.team === 'LAN') {
-    groundRing(ctx, c, 'rgba(244,189,85,.38)', true);
+    // Controlled-player double amber ring + chevron.
+    groundRing(ctx, c, 'rgba(244,189,85,.5)', true);
     groundRing(ctx, c, AMBER, false);
     directionWedge(ctx, p, c);
   }
 
   ctx.save();
   ctx.translate(c.x, c.y + 25 * s - bounce * s);
-  ctx.scale(dir * s * 1.08, s * 1.08);
+  // Bodies drawn ~12% larger for instant readability at sheet size.
+  ctx.scale(dir * s * 1.21, s * 1.21);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   if (p.dive) {
+    // Diving keeper: stretched along the dive direction, faint motion arc, gloves reaching.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.3)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(10, -14, 40, Math.PI * 1.05, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.restore();
+
     ctx.rotate(-.39);
+    ctx.scale(1.22, 0.9); // stretch along dive
     ctx.strokeStyle = pal.socks; ctx.lineWidth = 5.5;
     ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(-22, 5); ctx.lineTo(-31, 14); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-8, 1); ctx.lineTo(-18, 13); ctx.lineTo(-24, 22); ctx.stroke();
@@ -170,16 +189,19 @@ export function drawPlayer(ctx, p, state, time) {
     ctx.beginPath(); ctx.roundRect(-5, -15, 29, 20, 6); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.84)'; ctx.fillRect(-5, -13, 29, 3);
 
+    // Arms + gloves reach fully toward the ball.
     ctx.strokeStyle = look.skin; ctx.lineWidth = 5.5;
-    ctx.beginPath(); ctx.moveTo(19, -10); ctx.lineTo(39, -18); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(20, -4); ctx.lineTo(38, -7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(19, -10); ctx.lineTo(43, -20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, -4); ctx.lineTo(42, -9); ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(43, -19, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(42, -7, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(48, -21, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(47, -9, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(48, -21, 6.5, 0, Math.PI * 2); ctx.stroke();
     head(ctx, look.skin, look.hair, look.style, 25, -14, 8);
 
-    ctx.font = 'bold 14px "Arial Narrow",Arial,sans-serif';
-    ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = NAVY;
+    ctx.font = 'bold 15px "Arial Narrow",Arial,sans-serif';
+    ctx.textAlign = 'center'; ctx.lineWidth = 3.4; ctx.strokeStyle = NAVY;
     ctx.strokeText(String(p.number), 8, 0);
     ctx.fillStyle = '#fff'; ctx.fillText(String(p.number), 8, 0);
     ctx.restore();
@@ -202,7 +224,7 @@ export function drawPlayer(ctx, p, state, time) {
   const arm = (swing, front) => {
     const sx = front ? 4 : -3;
     let ex, ey, hx, hy;
-    if (p.celebrate > 0) {
+    if (celebrating) {
       ex = sx + (front ? 5 : -5); ey = -48;
       hx = ex + (front ? 2 : -2); hy = -57;
     } else {
@@ -226,6 +248,10 @@ export function drawPlayer(ctx, p, state, time) {
   ctx.fillStyle = pal.shorts;
   ctx.beginPath(); ctx.roundRect(-9, -28, 18, 10, 3); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-9, -21, 18, 2.4);
+  // Away kit: coral shorts trim.
+  if (p.team === 'PRE' && !pal.gk) {
+    ctx.fillStyle = '#ff6a4d'; ctx.fillRect(-9, -28, 18, 1.8);
+  }
 
   const grad = ctx.createLinearGradient(-9, -45, 10, -24);
   grad.addColorStop(0, pal.shirt);
@@ -240,11 +266,12 @@ export function drawPlayer(ctx, p, state, time) {
   ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(-10, -47, 3.4, 24);
   ctx.restore();
 
-  ctx.fillStyle = 'rgba(3,14,23,.42)';
-  ctx.beginPath(); ctx.roundRect(-7, -41, 14, 14, 2.5); ctx.fill();
-  ctx.font = 'bold 14px "Arial Narrow",Arial,sans-serif';
+  // Crisper, larger shirt number on a cleaner plate.
+  ctx.fillStyle = 'rgba(3,14,23,.5)';
+  ctx.beginPath(); ctx.roundRect(-7.5, -42, 15, 15, 2.5); ctx.fill();
+  ctx.font = 'bold 16px "Arial Narrow",Arial,sans-serif';
   ctx.textAlign = 'center';
-  ctx.strokeStyle = NAVY; ctx.lineWidth = 3.3;
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 3.6;
   ctx.strokeText(String(p.number), 0, -29.5);
   ctx.fillStyle = pal.number; ctx.fillText(String(p.number), 0, -29.5);
 
@@ -283,6 +310,44 @@ export function drawDepthTags(ctx, state) {
   ctx.fillText(text, x + w / 2, y + 14);
 }
 
+// Teal pass lane: when the ball is travelling from a pass (no owner, low height),
+// draw a subtle ribbon from the passer toward the receiving area so "a pass that
+// travels" reads in a still frame.
+function drawPassLane(ctx, state) {
+  const b = state.ball;
+  if (['menu', 'fulltime'].includes(state.phase)) return;
+  if (b.ownerId != null && b.ownerId !== undefined) return;
+  if (b.ownerId === undefined && ballOwner(state)) return;
+  const z = Math.max(0, b.z || 0);
+  if (z > 24) return; // passes stay low; this is not a shot/lob
+  if (b.shotBy) return;
+  const speed = Math.hypot(b.vx || 0, b.vy || 0);
+  if (speed < 90) return;
+
+  // Project from a little behind the ball toward where it is heading.
+  const back = proj(b.x - (b.vx || 0) * 0.12, b.y - (b.vy || 0) * 0.12);
+  const ahead = proj(b.x + (b.vx || 0) * 0.16, b.y + (b.vy || 0) * 0.16);
+  const mx = (back.x + ahead.x) / 2;
+  const my = (back.y + ahead.y) / 2 - 6;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const [w, color] of [[12, 'rgba(18,201,184,.14)'], [3.2, 'rgba(120,255,225,.6)']]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(back.x, back.y);
+    ctx.quadraticCurveTo(mx, my, ahead.x, ahead.y);
+    ctx.stroke();
+  }
+  // Receiving target ring.
+  ctx.strokeStyle = 'rgba(120,255,225,.7)';
+  ctx.lineWidth = 1.7;
+  ctx.beginPath(); ctx.ellipse(ahead.x, ahead.y, 9, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
 export function drawBall(ctx, state) {
   const b = state.ball;
   const c = proj(b.x, b.y);
@@ -292,19 +357,27 @@ export function drawBall(ctx, state) {
   const trail = b.trail || [];
 
   ctx.lineCap = 'round';
+
+  // Glowing amber ribbon trail: layered strokes give an additive-feel taper. On flight
+  // the trail reads as a fast ribbon in a still; on the ground it is a faint whisper.
   if (trail.length > 1) {
-    for (let i = 1; i < trail.length; i++) {
-      const a = trail[i - 1], d = trail[i];
-      const p0 = proj(a.x, a.y), p1 = proj(d.x, d.y);
-      const f = i / trail.length;
-      ctx.strokeStyle = flight
-        ? `rgba(244,189,85,${.08 + f * .52})`
-        : `rgba(235,247,255,${.04 + f * .22})`;
-      ctx.lineWidth = (2 + f * (flight ? 8 : 3)) * c.s;
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y - (a.z || 0) * .55 * p0.s);
-      ctx.lineTo(p1.x, p1.y - (d.z || 0) * .55 * p1.s);
-      ctx.stroke();
+    const layers = flight
+      ? [[16, 0.10], [9, 0.20], [4.5, 0.42], [2, 0.8]]
+      : [[5, 0.10], [2.4, 0.22]];
+    for (const [baseW, baseA] of layers) {
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], d = trail[i];
+        const p0 = proj(a.x, a.y), p1 = proj(d.x, d.y);
+        const f = i / trail.length; // taper: thin/faint at tail, thick/bright at ball
+        ctx.strokeStyle = flight
+          ? `rgba(255,209,102,${baseA * (0.25 + f * 0.95)})`
+          : `rgba(235,247,255,${baseA * (0.3 + f * 0.8)})`;
+        ctx.lineWidth = baseW * f * c.s + 0.6;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y - (a.z || 0) * .55 * p0.s);
+        ctx.lineTo(p1.x, p1.y - (d.z || 0) * .55 * p1.s);
+        ctx.stroke();
+      }
     }
   }
 
@@ -313,6 +386,24 @@ export function drawBall(ctx, state) {
   const shadowY = c.y + 5 * c.s + z * .035 * c.s;
   const shrink = clamp(1 - z / 180, .2, 1);
   const alpha = clamp(.38 - z / 430, .1, .38);
+
+  // Three short speed streaks directly behind the ball, opposite its velocity.
+  if (flight && speed > 120) {
+    const vlen = speed || 1;
+    const ux = -(b.vx || 0) / vlen, uy = -(b.vy || 0) / vlen;
+    const r0 = BALL.radius * c.s;
+    for (let i = 0; i < 3; i++) {
+      const off = (i - 1) * 3.4 * c.s;
+      const px = -uy * off, py = ux * off * 0.55;
+      const len = (16 + i % 2 * 6 + z * 0.12) * c.s;
+      ctx.strokeStyle = `rgba(255,224,150,${0.5 - i * 0.12})`;
+      ctx.lineWidth = (2.6 - i * 0.5) * c.s;
+      ctx.beginPath();
+      ctx.moveTo(c.x + px + ux * r0, ballY + py + uy * r0 * 0.55);
+      ctx.lineTo(c.x + px + ux * (r0 + len), ballY + py + uy * (r0 + len) * 0.55);
+      ctx.stroke();
+    }
+  }
 
   ctx.fillStyle = `rgba(0,0,0,${alpha})`;
   ctx.beginPath();
@@ -335,11 +426,11 @@ export function drawBall(ctx, state) {
 
   const r = BALL.radius * (1 + z / 300) * c.s;
   if (flight || speed > 260) {
-    const halo = ctx.createRadialGradient(c.x, ballY, r * .3, c.x, ballY, r * 2.4);
-    halo.addColorStop(0, 'rgba(244,189,85,.42)');
-    halo.addColorStop(1, 'rgba(244,189,85,0)');
+    const halo = ctx.createRadialGradient(c.x, ballY, r * .3, c.x, ballY, r * 2.6);
+    halo.addColorStop(0, 'rgba(255,209,102,.5)');
+    halo.addColorStop(1, 'rgba(255,209,102,0)');
     ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(c.x, ballY, r * 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, ballY, r * 2.6, 0, Math.PI * 2); ctx.fill();
   }
 
   const grad = ctx.createRadialGradient(c.x - r * .35, ballY - r * .4, r * .15, c.x, ballY, r);
@@ -384,6 +475,8 @@ function laneRibbon(ctx, a, b, color, width) {
 }
 export function drawLanes(ctx, state) {
   if (['menu', 'fulltime'].includes(state.phase)) return;
+
+  drawPassLane(ctx, state);
 
   if (state.combo && state.combo.ribbon && state.combo.ribbon.length > 1) {
     const pts = state.combo.ribbon.map(p => proj(p.x, p.y));

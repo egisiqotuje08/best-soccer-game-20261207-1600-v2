@@ -47,7 +47,7 @@ export function drawTicker(ctx, state) {
 
   ctx.fillStyle = '#dcebf2';
   ctx.font = '14px "Arial Narrow",Arial,sans-serif';
-  ctx.fillText(clipText(ctx, state.commentary || '', 560), 447, STRIP_Y + 40);
+  ctx.fillText(clipText(ctx, state.commentary || '', 560), 447, STRIP_Y + 37);
 
   const scorers = (state.scorers || [])
     .map(s => `${s.team} #${s.number} ${s.minute}'`)
@@ -62,7 +62,7 @@ export function drawTicker(ctx, state) {
   ctx.fillStyle = '#8faab7';
   ctx.font = 'bold 9px "Arial Narrow",Arial,sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('SCORERS', 1034, STRIP_Y + 39);
+  ctx.fillText('SCORERS', 1034, STRIP_Y + 36);
 }
 export function drawHeadline(ctx, state) {
   if (!state.headline) return;
