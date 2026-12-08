@@ -4,6 +4,12 @@ export const PITCH = { x: 96, y: 116, width: 1088, height: 500, goalMouth: 92, g
 export const MATCH_SECONDS = 180; // two 90-second halves, shown as a 90:00 clock
 export const TEAM_HOME = { key: 'LAN', name: 'Laneward FC', short: 'LAN', shirt: '#0fb5a8', shirtDark: '#078478', shorts: '#083b4c', socks: '#e8fff9', number: '#ffffff' };
 export const TEAM_AWAY = { key: 'PRE', name: 'Pressford United', short: 'PRE', shirt: '#ff5d47', shirtDark: '#d93a26', shorts: '#ffffff', socks: '#ff5d47', number: '#ffffff' };
+// The cup run: three knockout rounds under the lights, each opponent pressing harder than the last.
+export const CUP_ROUNDS = [
+  { name: 'Quarter-final', opp: 'Pressford United', oppShort: 'PRE' },
+  { name: 'Semi-final', opp: 'Kestrel Athletic', oppShort: 'KES' },
+  { name: 'Final', opp: 'Marshgate Rovers', oppShort: 'MAR' },
+];
 export const FORMATION_HOME = [
   { role: 'GK', number: 1, x: 0.035, y: 0.50 },
   { role: 'DF', number: 2, x: 0.18, y: 0.14 }, { role: 'DF', number: 4, x: 0.16, y: 0.38 },

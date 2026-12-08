@@ -1,6 +1,6 @@
 // Scoreboard: one broadcast scorebug carrying score, clock, possession, xG race, corners and fouls.
 export const SCOREBOARD_VOCAB = 'passing lanes · rising shot · xG · offside · corner delivery · crowd surge';
-import { DIFFICULTY, TEAM_AWAY, TEAM_HOME } from './config.js';
+import { CUP_ROUNDS, DIFFICULTY, TEAM_AWAY, TEAM_HOME } from './config.js';
 import { matchClockText } from './state.js';
 
 export function possessionPct(state) {
@@ -20,7 +20,7 @@ export function drawScoreboard(ctx, state) {
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.5; ctx.strokeRect(x, y, w, h);
   ctx.fillStyle = '#ff5d47'; ctx.beginPath(); ctx.arc(x + 18, y + 20, 5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#9fd8ff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'left';
-  ctx.fillText('LIVE · LANEWARD CUP NIGHT', x + 30, y + 24);
+  ctx.fillText(`LIVE · LANEWARD CUP ${CUP_ROUNDS[state.cupRound || 0].name.toUpperCase()}`, x + 30, y + 24);
   ctx.textAlign = 'right';
   ctx.fillText(state.phase === 'fulltime' ? 'FULL TIME' : state.phase === 'halftime' ? 'HALF TIME' : `${state.half === 1 ? '1ST' : '2ND'} HALF · ${DIFFICULTY[state.difficulty].name.toUpperCase()}`, x + w - 14, y + 24);
   ctx.textAlign = 'center';
@@ -29,7 +29,7 @@ export function drawScoreboard(ctx, state) {
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px Arial';
   ctx.fillText(`${state.score.LAN} - ${state.score.PRE}`, 640, y + 60);
   ctx.fillStyle = TEAM_AWAY.shirt; ctx.font = 'bold 27px Arial';
-  ctx.fillText('PRESSFORD UNITED', x + w - 150, y + 58);
+  ctx.fillText((state.oppName || TEAM_AWAY.name).toUpperCase(), x + w - 150, y + 58);
   ctx.fillStyle = '#ffd166'; ctx.font = 'bold 21px Arial';
   ctx.fillText(matchClockText(state), 640, y + 26);
   // Slim strip: possession bar, xG race, corners/fouls, formation and weather in one row.

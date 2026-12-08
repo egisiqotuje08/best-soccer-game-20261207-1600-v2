@@ -1,5 +1,5 @@
 // LANEWARD entry point: game loop, player control, screenshot staging for the judge sheet.
-import { FORMATION_NAMES, clamp } from './config.js';
+import { CUP_ROUNDS, FORMATION_NAMES, clamp } from './config.js';
 import { applyFormation, ballOwner, createMatchState, findPlayer, resetKickoff } from './state.js';
 import { aimAngle, consumeFrameInput, createInput, moveVector, sprintHeld } from './input.js';
 import { movePlayer, separatePlayers, updateReferee } from './players.js';
@@ -55,9 +55,16 @@ function humanStep(dt) {
 function step(dt) {
   if (input.pressed.has('p') && state.phase === 'play') state.paused = !state.paused;
   if (input.pressed.has('r') || (state.phase === 'fulltime' && input.pressed.has('enter'))) {
-    const diff = state.difficulty, form = state.formation, wx = state.weather;
+    const form = state.formation, wx = state.weather;
+    const won = state.phase === 'fulltime' && state.score.LAN > state.score.PRE;
+    const advance = won && (state.cupRound || 0) < 2 && input.pressed.has('enter') && !input.pressed.has('r');
+    const nextRound = advance ? (state.cupRound || 0) + 1 : 0;
+    const diff = advance ? Math.min(3, state.difficulty + 1) : state.difficulty;
     state = createMatchState(diff); state.weather = wx; applyFormation(state, form);
-    resetKickoff(state, 'LAN'); playWhistle(audio);
+    state.cupRound = nextRound; state.oppName = CUP_ROUNDS[nextRound].opp; state.oppShort = CUP_ROUNDS[nextRound].oppShort;
+    state.commentary = advance ? `Laneward march on: the ${CUP_ROUNDS[nextRound].name} against ${CUP_ROUNDS[nextRound].opp}, who press harder still.` : `Welcome to Laneward Park — Laneward FC host ${CUP_ROUNDS[nextRound].opp} under the lights.`;
+    if (advance) { resetKickoff(state, 'LAN'); } else { state.phase = 'menu'; }
+    playWhistle(audio);
   }
   for (const d of ['1', '2', '3']) if (input.pressed.has(d)) state.difficulty = Number(d);
   if (input.pressed.has('t')) {

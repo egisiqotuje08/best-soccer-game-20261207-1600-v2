@@ -4,7 +4,26 @@ import { PITCH } from './config.js';
 export function drawPitch(ctx, state) {
   const { x, y, width, height } = PITCH;
   ctx.fillStyle = '#123524'; ctx.fillRect(0, 0, 1280, 720);
-  for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#1d7a43' : '#22914f'; ctx.fillRect(x + (width / 12) * i, y, width / 12, height); }
+  // Checker-mown turf: alternating light squares read as a real stadium surface at sheet size.
+  const cols = 12, rows = 6;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    ctx.fillStyle = (i + j) % 2 ? '#1d7a43' : '#23954f';
+    ctx.fillRect(x + (width / cols) * i, y + (height / rows) * j, width / cols, height / rows);
+  }
+  // Worn patches where the game is fought hardest: centre circle and both goal mouths.
+  for (const [wx, wy, wr] of [[x + width / 2, y + height / 2, 90], [x + 60, y + height / 2, 70], [x + width - 60, y + height / 2, 70]]) {
+    const wear = ctx.createRadialGradient(wx, wy, 6, wx, wy, wr);
+    wear.addColorStop(0, 'rgba(214,196,130,0.16)'); wear.addColorStop(1, 'rgba(214,196,130,0)');
+    ctx.fillStyle = wear; ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.fill();
+  }
+  // Faint centre-pitch watermark: the cup night's own mark under the play.
+  ctx.save();
+  ctx.translate(x + width / 2, y + height / 2); ctx.rotate(-0.06);
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.font = 'bold 44px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('LANEWARD CUP', 0, -6);
+  ctx.font = 'bold 17px Arial'; ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillText('· CUP NIGHT ·', 0, 22);
+  ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3;
   ctx.strokeRect(x, y, width, height);
   ctx.beginPath(); ctx.moveTo(x + width / 2, y); ctx.lineTo(x + width / 2, y + height); ctx.stroke();
@@ -91,11 +110,14 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, top, 4, 0, Math.PI * 2); ctx.arc(gx, top + PITCH.goalMouth, 4, 0, Math.PI * 2); ctx.fill();
 }
 export function drawBoards(ctx) {
-  // Boards sit in the two zones the scorebug never covers, so every word reads whole.
-  const boards = [['LANEWARD', '#0fb5a8', 96], ['PRESSFORD', '#ff5d47', 1058]];
-  boards.forEach(([text, color, bx]) => {
-    ctx.fillStyle = '#0b2233'; ctx.fillRect(bx, 78, 126, 26);
-    ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx, 78, 126, 26);
-    ctx.fillStyle = color; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 63, 96);
+  // Sponsor boards flank the scorebug in the two zones it never covers, so every word reads whole.
+  const boards = [
+    ['LANEWARD', '#0fb5a8', 96, 78], ['PRESSFORD', '#ff5d47', 1058, 78],
+    ['CUP NIGHT RADIO', '#ffd166', 96, 110], ['LANEWARD PARK', '#9fd8ff', 1058, 110],
+  ];
+  boards.forEach(([text, color, bx, by]) => {
+    ctx.fillStyle = '#0b2233'; ctx.fillRect(bx, by, 126, 26);
+    ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, 126, 26);
+    ctx.fillStyle = color; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 63, by + 17);
   });
 }

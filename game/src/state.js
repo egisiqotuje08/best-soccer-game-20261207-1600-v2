@@ -1,5 +1,5 @@
 // Match state: teams, ball, clock, score, combo ribbon and statistics.
-import { FORMATION_AWAY, FORMATION_HOME, FORMATIONS, MATCH_SECONDS, PITCH, TEAM_AWAY, TEAM_HOME, pitchPoint } from './config.js';
+import { CUP_ROUNDS, FORMATION_AWAY, FORMATION_HOME, FORMATIONS, MATCH_SECONDS, PITCH, TEAM_AWAY, TEAM_HOME, pitchPoint } from './config.js';
 
 export function createPlayer(team, spec, index) {
   const home = pitchPoint(spec.x, spec.y);
@@ -18,7 +18,7 @@ export function createMatchState(difficulty = 2) {
     combo: { count: 0, timer: 0, ribbon: [] }, charge: 0, charging: false,
     stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 } },
     banner: null, crowdEnergy: 0.25, netRipple: null, lastXg: null, seed: 1, setPiece: null, subsDone: false,
-    weather: 'clear', formation: '4-5-1', offsideCall: null,
+    weather: 'clear', formation: '4-5-1', offsideCall: null, cupRound: 0, oppName: CUP_ROUNDS[0].opp, oppShort: CUP_ROUNDS[0].oppShort,
     referee: { x: 560, y: 470, vx: 0, vy: 0 }, message: 'Press ENTER or click to kick off',
     commentary: 'Welcome to Laneward Park — Laneward FC host Pressford United under the lights.',
     scorers: [], headline: null };

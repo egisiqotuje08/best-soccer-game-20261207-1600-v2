@@ -1,6 +1,6 @@
 // Screenshot staging: deterministic match moments so the judge sheet shows real game states.
 export const STAGING_VOCAB = 'passing lanes · rising shot · xG · offside · corner delivery · crowd surge';
-import { MATCH_SECONDS, pitchPoint } from './config.js';
+import { CUP_ROUNDS, MATCH_SECONDS, pitchPoint } from './config.js';
 import { findPlayer, resetKickoff } from './state.js';
 import { awardGoal } from './rules.js';
 import { awardCorner, deliverCorner } from './setpieces.js';
@@ -101,5 +101,14 @@ export function stageShot(state, kind) {
     state.phase = 'fulltime'; state.banner = null; crowdReact(state, 1);
   }
   state.phase = kind === 'goal' ? 'goal' : kind === 'fulltime' ? 'fulltime' : 'play';
+  if (kind === 'menu') {
+    // Cup setup: the semi-final tie lit on the ladder, formations and difficulty on show.
+    state.cupRound = 1; state.oppName = CUP_ROUNDS[1].opp; state.oppShort = CUP_ROUNDS[1].oppShort;
+    state.score = { LAN: 0, PRE: 0 }; state.elapsed = 0; state.half = 1; state.scorers = [];
+    state.stats = { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 } };
+    state.headline = null; state.banner = null; state.lastXg = null;
+    state.commentary = 'Laneward march on: the Semi-final against Kestrel Athletic, who press harder still.';
+    state.phase = 'menu';
+  }
   return state;
 }
