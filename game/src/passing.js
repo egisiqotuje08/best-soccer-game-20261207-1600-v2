@@ -61,7 +61,7 @@ export function completePass(state, receiver) {
   refundStamina(from, state.combo.count >= 3 ? STAMINA.comboRefund : STAMINA.passRefund);
   if (state.combo.count >= 3) {
     state.banner = { text: `LANE COMBO x${state.combo.count}`, sub: 'Shaped move: stamina refunded', timer: 1.1 };
-    state.commentary = `Lane combo x${state.combo.count} — Laneward are shaping the move, Pressford cannot get near it.`;
+    state.commentary = `Lane combo x${state.combo.count} — Laneward are shaping the move, Vesper cannot get near it.`;
   }
 }
 export function visibleLanes(state, passer) {

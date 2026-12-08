@@ -21,8 +21,8 @@ export function drawPitch(ctx, state) {
   for (const [cx, cy, a] of [[x, y, 0], [x + width, y, Math.PI / 2], [x + width, y + height, Math.PI], [x, y + height, -Math.PI / 2]]) {
     ctx.beginPath(); ctx.arc(cx, cy, 16, a, a + Math.PI / 2); ctx.stroke();
   }
-  drawBoards(ctx);
   drawFloodlights(ctx);
+  drawBoards(ctx);
 }
 export function drawFloodlights(ctx) {
   // Floodlit cup night: corner pylons throw beams and warm pools across the pitch, edges fall to dark.
@@ -62,7 +62,7 @@ function netBulge(ripple, dir, py) {
 export function drawGoal(ctx, gx, dir, state) {
   const top = 366 - PITCH.goalMouth / 2, depth = PITCH.goalDepth;
   const backX = dir > 0 ? gx - depth : gx + depth;
-  const ripple = state && state.netRipple && ((dir > 0 && state.netRipple.side === 'PRE') || (dir < 0 && state.netRipple.side === 'LAN')) ? state.netRipple : null;
+  const ripple = state && state.netRipple && ((dir > 0 && state.netRipple.side === 'VES') || (dir < 0 && state.netRipple.side === 'LAN')) ? state.netRipple : null;
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
   ctx.fillRect(dir > 0 ? gx - depth : gx, top, depth, PITCH.goalMouth);
   // Mesh: horizontal strands bow with the ripple, vertical strands follow the same bulge.
@@ -91,10 +91,11 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, top, 4, 0, Math.PI * 2); ctx.arc(gx, top + PITCH.goalMouth, 4, 0, Math.PI * 2); ctx.fill();
 }
 export function drawBoards(ctx) {
-  const boards = [['LANEWARD', '#0fb5a8'], ['SHAPE THE MOVE', '#ffd166'], ['PRESSFORD', '#ff5d47'], ['LANE COMBO x3', '#ffffff'], ['90 MINUTES', '#90e0a8']];
-  boards.forEach(([text, color], i) => {
-    const bx = 110 + i * 218;
-    ctx.fillStyle = '#0b2233'; ctx.fillRect(bx, 78, 200, 26);
-    ctx.fillStyle = color; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 100, 97);
+  // Boards sit in the two zones the scorebug never covers, so every word reads whole.
+  const boards = [['LANEWARD CUP NIGHT', '#0fb5a8', 100], ['SHAPE THE MOVE', '#ffd166', 900]];
+  boards.forEach(([text, color, bx]) => {
+    ctx.fillStyle = '#0e2c42'; ctx.fillRect(bx, 76, 280, 28);
+    ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 1.6; ctx.strokeRect(bx, 76, 280, 28);
+    ctx.fillStyle = color; ctx.font = 'bold 17px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 140, 97);
   });
 }

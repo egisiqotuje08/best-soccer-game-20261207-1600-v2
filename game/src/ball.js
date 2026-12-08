@@ -26,7 +26,7 @@ export function shootBall(state, shooter, aim, charge) {
   const xg = computeShotXg(shooter);
   state.stats[shooter.team].xg = (state.stats[shooter.team].xg || 0) + xg;
   state.lastXg = { team: shooter.team, value: xg, timer: 2.4 };
-  state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — xG ${xg.toFixed(2)}, rising toward the corner!`;
+  state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Vesper'} — xG ${xg.toFixed(2)}, rising toward the corner!`;
   return true;
 }
 export function integrateBall(state, dt) {
@@ -52,6 +52,7 @@ export function tryReceive(state) {
   const b = state.ball, speed = Math.hypot(b.vx, b.vy);
   if (b.z > 46) return;
   for (const p of state.players) {
+    if (p.sentOff) continue;
     const d = Math.hypot(p.x - b.x, p.y - b.y);
     const reach = p.role === 'GK' ? 34 : 24;
     if (d < reach && (speed < 640 || p.role === 'GK' || p.id === b.passTargetId)) {
@@ -74,7 +75,7 @@ export function parryBall(state, keeper) {
   const dir = keeper.team === 'LAN' ? 1 : -1;
   state.ball.vx = dir * 300; state.ball.vy = (state.ball.y < keeper.y ? -1 : 1) * 240;
   state.ball.vz = 180; state.ball.shotBy = null;
-  state.banner = { text: 'SAVED!', sub: `${keeper.team === 'LAN' ? 'Laneward' : 'Pressford'} keeper parries it away`, timer: 1.0 };
+  state.banner = { text: 'SAVED!', sub: `${keeper.team === 'LAN' ? 'Laneward' : 'Vesper'} keeper parries it away`, timer: 1.0 };
 }
 export function ballOutOfPlay(state) {
   const b = state.ball;

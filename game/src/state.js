@@ -13,14 +13,14 @@ export function createMatchState(difficulty = 2) {
     ...FORMATION_AWAY.map((s, i) => createPlayer(TEAM_AWAY, s, i)),
   ];
   return { phase: 'menu', paused: false, difficulty, elapsed: 0, half: 1, phaseTimer: 0,
-    score: { LAN: 0, PRE: 0 }, players, activeId: 'LAN-8', lastTouch: 'LAN',
+    score: { LAN: 0, VES: 0 }, players, activeId: 'LAN-8', lastTouch: 'LAN',
     ball: { x: 640, y: 366, vx: 0, vy: 0, z: 0, vz: 0, ownerId: null, trail: [] },
     combo: { count: 0, timer: 0, ribbon: [] }, charge: 0, charging: false,
-    stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0 } },
-    banner: null, crowdEnergy: 0.25, netRipple: null, lastXg: null, seed: 1,
+    stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 }, VES: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 } },
+    banner: null, crowdEnergy: 0.25, netRipple: null, lastXg: null, seed: 1, setPiece: null,
     weather: 'clear', formation: '4-5-1', offsideCall: null,
     referee: { x: 560, y: 470, vx: 0, vy: 0 }, message: 'Press ENTER or click to kick off',
-    commentary: 'Welcome to Laneward Park — Laneward FC host Pressford United under the lights.',
+    commentary: 'Welcome to Laneward Park — Laneward FC host Vespermarsh FC under the lights.',
     scorers: [], headline: null };
 }
 export function resetKickoff(state, teamKey) {
@@ -31,7 +31,7 @@ export function resetKickoff(state, teamKey) {
   state.ball = { x: c.x, y: c.y, vx: 0, vy: 0, z: 0, vz: 0, ownerId: taker.id, trail: [] };
   taker.hasBall = true; state.lastTouch = teamKey; state.activeId = 'LAN-8';
   state.combo = { count: 0, timer: 0, ribbon: [] }; state.charge = 0; state.charging = false;
-  state.phase = 'play'; state.phaseTimer = 0;
+  state.phase = 'play'; state.phaseTimer = 0; state.setPiece = null;
   return state;
 }
 export function matchClockText(state) {
@@ -73,8 +73,8 @@ export function awardOffside(state, attackingTeam, lineX) {
   state.ball.vx = 0; state.ball.vy = 0; state.ball.vz = 0; state.ball.ownerId = null; state.ball.passTargetId = null;
   for (const p of state.players) p.hasBall = false;
   state.combo = { count: 0, timer: 0, ribbon: [] };
-  state.banner = { text: 'OFFSIDE', sub: `${attackingTeam === 'LAN' ? 'Laneward' : 'Pressford'} strayed beyond the last line — free kick`, timer: 1.7 };
-  state.commentary = `The flag is up — offside against ${attackingTeam === 'LAN' ? 'Laneward' : 'Pressford'}. The run went a stride too soon.`;
+  state.banner = { text: 'OFFSIDE', sub: `${attackingTeam === 'LAN' ? 'Laneward' : 'Vesper'} strayed beyond the last line — free kick`, timer: 1.7 };
+  state.commentary = `The flag is up — offside against ${attackingTeam === 'LAN' ? 'Laneward' : 'Vesper'}. The run went a stride too soon.`;
 }
 export function findPlayer(state, id) { return state.players.find((p) => p.id === id) || null; }
 export function ballOwner(state) { return findPlayer(state, state.ball.ownerId); }

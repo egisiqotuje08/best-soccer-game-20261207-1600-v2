@@ -13,3 +13,24 @@ GPT murni: tidak ada jalur hidup terverifikasi 8 Des 06:18–06:37 WIB (Multos 5
 
 ## Vonis putaran 1
 SUBMIT DILARANG: prejudge 9,4 < 9,9 dan BT 0,6625 < 0,75. Lane = repair. Reviser diluncurkan 07:47 WIB: audio berlapis + crowd surge + ball trail/spin + net ripple, sprite lebih terbaca, xG scorebug, offside system + referee + rain + formations. Sesudah revisi: prejudge + duel fair diulang dari bukti mentah; submit hanya bila ≥9,9 dan BT ≥0,75 (RECHECK koordinator membaca file mentah). Force_Last hanya atas tap Bos.
+
+## Putaran 2 — revisi builder glm-5.3, juri mmg/MiniMax-M3.1-Flash (Bos 08:05–08:18 WIB)
+Basis: commit 253cca4 (v3: prejudge GLM 9,4 = 94%, BT 0,6625). Gate tetap: prejudge ≥9,9 (99%) + BT ≥0,75 vs 8 refs asli. Builder revisi: infinall/glm-5.3 via 9Router (micro-calls; nama klub + inti set-piece + awardCard dari glm-5.3; integrasi koordinator tercatat di PROGRES.md). Juri prejudge/duel: mmg/MiniMax-M3.1-Flash via NVIDIA (vision, sheet + outline).
+Folder final: best-soccer-game-20261207-1600-v2-r2 (folder v2 diambil alih reviser cron 01:58–02:04 UTC; file paralelnya dikarantina, tidak dihapus).
+
+### Iterasi 1 (08:20–09:05 WIB) — 96%, GATE BELUM LOLOS
+- Rename: Pressford United → Vespermarsh FC (VFC/VES) semua teks/sheet.
+- Declutter HUD: scorebug tunggal + strip possession, combo ke player card, ticker fitText, boards zona samping, label offside clamp.
+- Split: render.js → players-render/hud-scorebug/hud-panels/hud-screens/render ramping; staging → shots.js (19 file).
+- Set-piece nyata: classifyOut/awardSetPiece/stepSetPiece (corner/throw/goal-kick + retreat + delivery AI), awardFreeKick dari foul press, statistik corners/fouls.
+- Sheet: cover momen gol top-corner, lanes combo hujan, setpiece corner delivery, fulltime statistik.
+- Prejudge mmg: overall 9,6 = 96% (c1 9,7 c2 9,6 c3 9,5 c4 9,3 c5 9,8), band 2-5. Kelemahan c4: HUD clip/padat di skala sheet, sprite/teks kecil, selebrasi gol kurang sequence, ball-at-speed belum terbukti, belum ada cards/subs.
+- BT parsial (proses terputus): zoneee19 0,70; cl1xgrxyz 0,75; milotkn 0,75; baileyradar AB menang margin 4.
+- Screenshot: screenshots/iter/iter-1-sheet.jpg + screenshots/1-cover.jpg, 2-lanes.jpg, 3-setpiece.jpg, 4-fulltime.jpg.
+
+### Iterasi 2 (09:05–09:20 WIB) — prejudge berjalan
+- Boards sesudah floodlights + teks 17px; linesmen ke tepi dalam pitch.
+- Sprite skala 1,12 + nomor 17px; selebrasi: lengan ke atas + bounce minimum.
+- Bola radius 14,5 + trail shot lebih tebal.
+- Cards + substitutions nyata: awardCard (kuning/merah, sentOff=10 pemain), foul press 45% kartu, makeSubstitution half-time, statistik Cards/Subs di full-time.
+- Screenshot: screenshots/iter/iter-2-sheet.jpg (path sama 1–4 di atas, isi iterasi 2).
