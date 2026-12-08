@@ -22,7 +22,7 @@ export function crowdReact(state, energy) {
   let s = (state.seed || 1) * 104729 + Math.round(energy * 1000);
   const rand = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   state.confetti = [];
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 180; i++) {
     state.confetti.push({ x: 160 + rand() * 960, y: 70 + rand() * 70, vx: (rand() - 0.5) * 70,
       vy: 55 + rand() * 130, rot: rand() * Math.PI, color: ['#ffd166', '#0fb5a8', '#ff5d47', '#ffffff'][i % 4], life: 2.4 });
   }
@@ -52,15 +52,15 @@ function drawFan(ctx, fan, x, y, jump, surge) {
     ctx.beginPath(); ctx.moveTo(x - 2.4, top + 3); ctx.lineTo(x - 4.6, top - 3.4); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x + 2.4, top + 3); ctx.lineTo(x + 4.6, top - 3.4); ctx.stroke();
   }
-  if (surge > 0.55 && fan.scarf > 0.72) {
+  if (surge > 0.45 && fan.scarf > 0.62) {
     ctx.fillStyle = fan.scarf > 0.86 ? '#0fb5a8' : '#ffd166';
-    ctx.fillRect(x - 5, top - 6.5, 10, 2.2); // scarf held aloft
+    ctx.fillRect(x - 7.5, top - 8.5, 15, 3.4); // scarf held aloft, big enough to read in a still
   }
 }
 export function drawCrowd(ctx, state, time) {
   if (!state.crowd) state.crowd = createCrowd(state.seed);
   const energy = state.crowdEnergy;
-  const surgeAmp = energy * energy * 15;
+  const surgeAmp = energy * energy * 22;
   for (const fan of state.crowd) {
     // A crest travels along the stand when the crowd surges, so the wave reads in a still.
     const wave = Math.max(0, Math.sin(fan.x * 0.011 - time * 6.5 + fan.row * 0.7));
@@ -79,6 +79,6 @@ export function drawCrowd(ctx, state, time) {
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
   ctx.fillText('LANEWARD — SHAPE THE MOVE', 640, bannerY + 13);
   if (state.confetti) for (const c of state.confetti) {
-    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.color; ctx.fillRect(-4, -2, 8, 4); ctx.restore();
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.color; ctx.fillRect(-5.5, -2.8, 11, 5.6); ctx.restore();
   }
 }

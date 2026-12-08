@@ -21,8 +21,8 @@ export function drawPitch(ctx, state) {
   for (const [cx, cy, a] of [[x, y, 0], [x + width, y, Math.PI / 2], [x + width, y + height, Math.PI], [x, y + height, -Math.PI / 2]]) {
     ctx.beginPath(); ctx.arc(cx, cy, 16, a, a + Math.PI / 2); ctx.stroke();
   }
-  drawBoards(ctx);
   drawFloodlights(ctx);
+  drawBoards(ctx);
 }
 export function drawFloodlights(ctx) {
   // Floodlit cup night: corner pylons throw beams and warm pools across the pitch, edges fall to dark.
@@ -51,13 +51,13 @@ export function drawFloodlights(ctx) {
   vig.addColorStop(1, 'rgba(2,8,16,0.34)');
   ctx.fillStyle = vig; ctx.fillRect(0, 0, 1280, 720);
 }
-// Net bulge at a point: strongest at the impact height, waving outward as the ripple ages.
+// Net bulge at a point: strongest at the impact height, cresting at t=0.5s then easing away.
 function netBulge(ripple, dir, py) {
   if (!ripple) return 0;
-  const prog = ripple.t / 2.2;
-  const amp = 20 * Math.sin(Math.min(1, prog * 1.6) * Math.PI) * Math.exp(-prog * 1.3);
+  const rise = Math.sin(Math.min(1, ripple.t / 1.0) * Math.PI);
+  const amp = 36 * rise * Math.exp(-Math.max(0, ripple.t - 0.5) * 0.9);
   const falloff = Math.exp(-Math.pow((py - ripple.y) / 34, 2));
-  return dir * amp * falloff * (0.72 + 0.28 * Math.cos((py - ripple.y) * 0.16 - ripple.t * 11));
+  return -dir * amp * falloff * (0.72 + 0.28 * Math.cos((py - ripple.y) * 0.16 - ripple.t * 11)); // outward, away from the pitch
 }
 export function drawGoal(ctx, gx, dir, state) {
   const top = 366 - PITCH.goalMouth / 2, depth = PITCH.goalDepth;
@@ -91,10 +91,11 @@ export function drawGoal(ctx, gx, dir, state) {
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, top, 4, 0, Math.PI * 2); ctx.arc(gx, top + PITCH.goalMouth, 4, 0, Math.PI * 2); ctx.fill();
 }
 export function drawBoards(ctx) {
-  const boards = [['LANEWARD', '#0fb5a8'], ['SHAPE THE MOVE', '#ffd166'], ['PRESSFORD', '#ff5d47'], ['LANE COMBO x3', '#ffffff'], ['90 MINUTES', '#90e0a8']];
-  boards.forEach(([text, color], i) => {
-    const bx = 110 + i * 218;
-    ctx.fillStyle = '#0b2233'; ctx.fillRect(bx, 78, 200, 26);
-    ctx.fillStyle = color; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 100, 97);
+  // Boards sit in the two zones the scorebug never covers, so every word reads whole.
+  const boards = [['LANEWARD', '#0fb5a8', 96], ['PRESSFORD', '#ff5d47', 1058]];
+  boards.forEach(([text, color, bx]) => {
+    ctx.fillStyle = '#0b2233'; ctx.fillRect(bx, 78, 126, 26);
+    ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx, 78, 126, 26);
+    ctx.fillStyle = color; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center'; ctx.fillText(text, bx + 63, 96);
   });
 }

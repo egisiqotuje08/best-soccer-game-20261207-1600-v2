@@ -16,22 +16,22 @@ export function createMatchState(difficulty = 2) {
     score: { LAN: 0, PRE: 0 }, players, activeId: 'LAN-8', lastTouch: 'LAN',
     ball: { x: 640, y: 366, vx: 0, vy: 0, z: 0, vz: 0, ownerId: null, trail: [] },
     combo: { count: 0, timer: 0, ribbon: [] }, charge: 0, charging: false,
-    stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0 } },
-    banner: null, crowdEnergy: 0.25, netRipple: null, lastXg: null, seed: 1,
+    stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 } },
+    banner: null, crowdEnergy: 0.25, netRipple: null, lastXg: null, seed: 1, setPiece: null, subsDone: false,
     weather: 'clear', formation: '4-5-1', offsideCall: null,
     referee: { x: 560, y: 470, vx: 0, vy: 0 }, message: 'Press ENTER or click to kick off',
     commentary: 'Welcome to Laneward Park — Laneward FC host Pressford United under the lights.',
     scorers: [], headline: null };
 }
 export function resetKickoff(state, teamKey) {
-  for (const p of state.players) { p.x = p.homeX; p.y = p.homeY; p.vx = 0; p.vy = 0; p.hasBall = false; p.celebrate = 0; }
+  for (const p of state.players) { p.x = p.homeX; p.y = p.homeY; p.vx = 0; p.vy = 0; p.hasBall = false; p.celebrate = 0; if (state.elapsed === 0) { p.sentOff = false; p.yellows = 0; } }
   const taker = state.players.find((p) => p.team === teamKey && p.role === 'MF') || state.players[3];
   const c = pitchPoint(0.5, 0.5);
   taker.x = c.x - (teamKey === 'LAN' ? 18 : -18); taker.y = c.y;
   state.ball = { x: c.x, y: c.y, vx: 0, vy: 0, z: 0, vz: 0, ownerId: taker.id, trail: [] };
   taker.hasBall = true; state.lastTouch = teamKey; state.activeId = 'LAN-8';
   state.combo = { count: 0, timer: 0, ribbon: [] }; state.charge = 0; state.charging = false;
-  state.phase = 'play'; state.phaseTimer = 0;
+  state.phase = 'play'; state.phaseTimer = 0; state.setPiece = null;
   return state;
 }
 export function matchClockText(state) {
@@ -55,7 +55,7 @@ export function applyFormation(state, name) {
 }
 // The offside line for an attacking team: the second-last defender, goalkeeper included.
 export function offsideLineX(state, attackingTeam) {
-  const defenders = state.players.filter((p) => p.team !== attackingTeam)
+  const defenders = state.players.filter((p) => p.team !== attackingTeam && !p.sentOff)
     .sort((a, b) => attackingTeam === 'LAN' ? b.x - a.x : a.x - b.x);
   return defenders.length > 1 ? defenders[1].x : (attackingTeam === 'LAN' ? PITCH.x + PITCH.width : PITCH.x);
 }

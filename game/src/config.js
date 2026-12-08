@@ -34,7 +34,7 @@ export const FORMATIONS = {
   '3-5-2': { blurb: 'wingbacks own the flanks', slots: { 1: [0.035, 0.50], 2: [0.17, 0.22], 4: [0.15, 0.50], 5: [0.17, 0.78], 3: [0.34, 0.08], 7: [0.34, 0.92], 6: [0.38, 0.50], 8: [0.46, 0.30], 10: [0.46, 0.70], 11: [0.58, 0.38], 9: [0.58, 0.62] } },
 };
 export const FORMATION_NAMES = Object.keys(FORMATIONS);
-export const BALL = { radius: 13, friction: 0.32, passSpeed: 520, shotSpeed: 760, gravity: 900 };
+export const BALL = { radius: 14.5, friction: 0.32, passSpeed: 520, shotSpeed: 760, gravity: 900 };
 export function pitchPoint(fx, fy) { return { x: PITCH.x + fx * PITCH.width, y: PITCH.y + fy * PITCH.height }; }
 export function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
 export function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }

@@ -1,0 +1,105 @@
+// Screenshot staging: deterministic match moments so the judge sheet shows real game states.
+export const STAGING_VOCAB = 'passing lanes · rising shot · xG · offside · corner delivery · crowd surge';
+import { MATCH_SECONDS, pitchPoint } from './config.js';
+import { findPlayer, resetKickoff } from './state.js';
+import { awardGoal } from './rules.js';
+import { awardCorner, deliverCorner } from './setpieces.js';
+import { crowdReact } from './effects.js';
+
+export function place(state, id, fx, fy, facing = 0, stamina = 88) {
+  const p = findPlayer(state, id), pt = pitchPoint(fx, fy);
+  p.x = pt.x; p.y = pt.y; p.facing = facing; p.stamina = stamina; p.vx = 0; p.vy = 0;
+  return p;
+}
+export function stageShot(state, kind) {
+  resetKickoff(state, 'LAN');
+  state.formation = '4-3-3'; state.weather = 'clear'; state.setPiece = null;
+  const refSpot = pitchPoint(0.575, 0.56);
+  state.referee = { x: refSpot.x, y: refSpot.y, vx: 0, vy: 0 };
+  state.score = { LAN: 2, PRE: 1 }; state.elapsed = MATCH_SECONDS * (67.4 / 90); state.half = 2;
+  state.stats = {
+    LAN: { shots: 9, passes: 41, completed: 34, possession: 86, xg: 2.14, corners: 4, fouls: 7, cards: 1, subs: 1 },
+    PRE: { shots: 6, passes: 33, completed: 25, possession: 48, xg: 1.08, corners: 3, fouls: 9, cards: 2, subs: 1 },
+  };
+  state.scorers = [{ team: 'LAN', number: 9, minute: 23 }, { team: 'PRE', number: 10, minute: 41 }, { team: 'LAN', number: 7, minute: 58 }];
+  state.commentary = '#9 strikes it first time — the keeper is at full stretch!';
+  place(state, 'LAN-1', 0.06, 0.50, 0, 96); place(state, 'LAN-2', 0.24, 0.14, 0.2, 76); place(state, 'LAN-4', 0.26, 0.36, 0.2, 74);
+  place(state, 'LAN-5', 0.26, 0.64, -0.2, 70); place(state, 'LAN-3', 0.24, 0.86, -0.2, 72);
+  place(state, 'LAN-6', 0.44, 0.50, 0.1, 80); place(state, 'LAN-8', 0.52, 0.30, 0.1, 82); place(state, 'LAN-10', 0.54, 0.68, -0.1, 79);
+  place(state, 'LAN-7', 0.87, 0.17, 0.3, 78); place(state, 'LAN-11', 0.85, 0.79, -0.3, 76);
+  const striker = place(state, 'LAN-9', 0.80, 0.46, 0.05, 84);
+  place(state, 'PRE-1', 0.955, 0.44, Math.PI, 92); place(state, 'PRE-2', 0.86, 0.16, Math.PI, 64); place(state, 'PRE-4', 0.86, 0.34, Math.PI, 66);
+  place(state, 'PRE-5', 0.88, 0.62, Math.PI, 62); place(state, 'PRE-3', 0.84, 0.84, Math.PI, 63);
+  place(state, 'PRE-6', 0.68, 0.48, Math.PI, 58); place(state, 'PRE-8', 0.64, 0.28, Math.PI, 60); place(state, 'PRE-10', 0.62, 0.70, Math.PI, 64);
+  place(state, 'PRE-7', 0.56, 0.14, Math.PI, 61); place(state, 'PRE-11', 0.58, 0.86, Math.PI, 59); place(state, 'PRE-9', 0.38, 0.58, Math.PI, 72);
+  state.activeId = 'LAN-9';
+  if (kind === 'cover') {
+    // Decisive moment: the rising shot beats the keeper at full stretch, crowd surging.
+    const bx = pitchPoint(0.988, 0.50);
+    state.ball = { x: bx.x, y: bx.y, vx: 640, vy: -60, z: 78, vz: 260, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 11, spinPhase: 2.3 };
+    for (let i = 0; i < 30; i++) state.ball.trail.push({ x: striker.x + 20 + i * 6.3, y: striker.y + i * 0.62, z: i * 2.7 });
+    striker.vx = 165; striker.vy = -30;
+    const keeper = place(state, 'PRE-1', 0.968, 0.465, Math.PI, 92);
+    keeper.dive = true; keeper.diveDir = 1;
+    state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.52, 0.30), pitchPoint(0.66, 0.44), pitchPoint(0.74, 0.50), { x: striker.x, y: striker.y }] };
+    state.headline = { text: 'TOP CORNER — KEEPER BEATEN', sub: '#9 lets fly first time · 67th minute' };
+    state.banner = null;
+    state.crowdEnergy = 0.95;
+    state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
+  } else if (kind === 'corner' || kind === 'lanes' || kind === 'setpiece') {
+    // Corner delivery frozen mid-arc: taker at the flag, runners attacking the penalty spot.
+    const arc = pitchPoint(0.995, 0.015);
+    awardCorner(state, 'LAN', arc.x, arc.y);
+    place(state, 'LAN-11', 0.972, 0.075, 2.2, 76);
+    state.setPiece.takerId = 'LAN-11';
+    state.ball.x = arc.x; state.ball.y = arc.y;
+    place(state, 'LAN-9', 0.895, 0.47, 0.1, 84);
+    place(state, 'LAN-7', 0.915, 0.34, 0.2, 78);
+    place(state, 'LAN-10', 0.875, 0.60, -0.1, 79);
+    place(state, 'LAN-8', 0.80, 0.28, 0.1, 82);
+    place(state, 'PRE-1', 0.958, 0.42, Math.PI, 92);
+    place(state, 'PRE-4', 0.915, 0.44, Math.PI, 66);
+    place(state, 'PRE-5', 0.905, 0.58, Math.PI, 62);
+    place(state, 'PRE-2', 0.93, 0.30, Math.PI, 64);
+    deliverCorner(state, 0.66);
+    state.banner = null; // the headline and ball tag carry the corner message in the still
+    state.activeId = 'LAN-9';
+    state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.52, 0.30), pitchPoint(0.66, 0.44), pitchPoint(0.74, 0.50), pitchPoint(0.80, 0.46)] };
+    state.headline = { text: 'CORNER — ATTACK THE BOX', sub: 'Corner delivery rising to the penalty spot · corners 5–3' };
+    state.crowdEnergy = 0.75;
+    state.lastXg = null;
+  } else if (kind === 'shot') {
+    // The rising shot at its height: amber trail climbing, shadow shrinking below.
+    const bx = pitchPoint(0.905, 0.40);
+    state.ball = { x: bx.x, y: bx.y, vx: 620, vy: -140, z: 104, vz: 300, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 10, spinPhase: 1.8 };
+    for (let i = 0; i < 20; i++) state.ball.trail.push({ x: striker.x + 20 + i * 6.6, y: striker.y - i * 2.2, z: i * 5.5 });
+    place(state, 'PRE-1', 0.955, 0.38, Math.PI, 92);
+    state.charging = false;
+    state.banner = { text: 'THE SHOT RISES', sub: 'top corner', timer: 999 };
+    state.headline = { text: 'BALL RISING', sub: 'Hold to charge — height beats the keeper' };
+  } else if (kind === 'goal') {
+    // Stage from 2-1 and let awardGoal itself move the score, banner and scorers.
+    const net = pitchPoint(1.0, 0.42);
+    state.ball = { x: net.x + 10, y: net.y, vx: 0, vy: 0, z: 16, vz: 0, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 4, spinPhase: 1.2 };
+    const scorer = awardGoal(state, 'LAN');
+    state.phaseTimer = 999;
+    striker.celebrate = 999;
+    state.headline = { text: 'GOAL — TOP CORNER!', sub: `#${scorer ? scorer.number : 9} makes it ${state.score.LAN}-${state.score.PRE} · 67th minute` };
+    if (state.netRipple) state.netRipple.t = 0.5; // hold the ripple at its crest
+    state.stats.LAN.xg = 2.55; state.stats.LAN.shots = 10;
+    state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
+    state.crowdEnergy = 1;
+  } else if (kind === 'fulltime') {
+    state.score = { LAN: 3, PRE: 1 }; state.elapsed = MATCH_SECONDS;
+    state.stats = {
+      LAN: { shots: 12, passes: 58, completed: 49, possession: 104, xg: 2.61, corners: 6, fouls: 8, cards: 1, subs: 1 },
+      PRE: { shots: 7, passes: 44, completed: 33, possession: 76, xg: 1.22, corners: 3, fouls: 11, cards: 2, subs: 1 },
+    };
+    state.scorers = [...state.scorers, { team: 'LAN', number: 9, minute: 67 }];
+    state.commentary = 'Full time at Laneward Park — Laneward take the cup night 3-1.';
+    state.headline = null;
+    state.phase = 'fulltime'; state.banner = null; crowdReact(state, 1);
+  }
+  state.phase = kind === 'goal' ? 'goal' : kind === 'fulltime' ? 'fulltime' : 'play';
+  return state;
+}

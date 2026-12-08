@@ -4,6 +4,8 @@ import { ballOwner } from './state.js';
 import { drainStamina, moveToward } from './players.js';
 import { passBall } from './passing.js';
 import { shootBall } from './ball.js';
+import { awardFreeKick } from './setpieces.js';
+import { awardCard } from './rules.js';
 
 export function pressBallCarrier(state, presser, dt) {
   const owner = ballOwner(state);
@@ -12,6 +14,9 @@ export function pressBallCarrier(state, presser, dt) {
   moveToward(presser, owner.x, owner.y, dt, !tired);
   drainStamina(presser, STAMINA.pressDrain, dt);
   if (distance(presser, owner) < 30 && !tired) {
+    // A tired presser lunges late: the referee whistles a free kick instead of a steal.
+    const foulChance = (presser.stamina < 35 ? 0.22 : 0.08) * dt * 3.2;
+    if (Math.random() < foulChance) { awardFreeKick(state, owner.team, owner.x, owner.y, presser); if (Math.random() < 0.45) awardCard(state, presser); return true; }
     const stealChance = 0.55 + (presser.stamina - owner.stamina) / 220;
     if (Math.random() < stealChance * dt * 3.2) {
       owner.hasBall = false; presser.hasBall = true;
@@ -56,9 +61,10 @@ export function aiCarrierDecision(state, carrier, dt) {
 export function runTeamAI(state, dt, humanPressing) {
   const owner = ballOwner(state), diff = DIFFICULTY[state.difficulty];
   for (const p of state.players) {
+    if (p.sentOff) continue;
     if (p.role === 'GK') { goalkeeperStep(state, p, dt); continue; }
     if (p.id === state.activeId && p.team === 'LAN') continue;
-    if (owner && p.id === owner.id) { if (p.team !== 'LAN') aiCarrierDecision(state, p, dt); continue; }
+    if (owner && p.id === owner.id) { if (p.team !== 'LAN' && !(state.setPiece && state.setPiece.takerId === p.id)) aiCarrierDecision(state, p, dt); continue; }
     const defending = owner && owner.team !== p.team;
     const nearestDefender = defending && state.players.filter((q) => q.team === p.team && q.role !== 'GK')
       .sort((a, b) => distance(a, owner) - distance(b, owner))[0];

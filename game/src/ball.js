@@ -52,6 +52,7 @@ export function tryReceive(state) {
   const b = state.ball, speed = Math.hypot(b.vx, b.vy);
   if (b.z > 46) return;
   for (const p of state.players) {
+    if (p.sentOff) continue;
     const d = Math.hypot(p.x - b.x, p.y - b.y);
     const reach = p.role === 'GK' ? 34 : 24;
     if (d < reach && (speed < 640 || p.role === 'GK' || p.id === b.passTargetId)) {
@@ -73,7 +74,7 @@ export function gainPossession(state, player) {
 export function parryBall(state, keeper) {
   const dir = keeper.team === 'LAN' ? 1 : -1;
   state.ball.vx = dir * 300; state.ball.vy = (state.ball.y < keeper.y ? -1 : 1) * 240;
-  state.ball.vz = 180; state.ball.shotBy = null;
+  state.ball.vz = 180; state.ball.shotBy = null; state.lastTouch = keeper.team; // a parry behind is a corner, not a goal kick
   state.banner = { text: 'SAVED!', sub: `${keeper.team === 'LAN' ? 'Laneward' : 'Pressford'} keeper parries it away`, timer: 1.0 };
 }
 export function ballOutOfPlay(state) {
