@@ -39,19 +39,23 @@ export function drawPlayer(ctx, p, state, time) {
   ctx.strokeStyle = team.socks; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(p.x - 6 + stride, p.y + 13 - bounce); ctx.lineTo(p.x - 6 + stride * 1.2, p.y + 19 - bounce); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(p.x + 6 - stride, p.y + 13 - bounce); ctx.lineTo(p.x + 6 - stride * 1.2, p.y + 19 - bounce); ctx.stroke();
-  ctx.fillStyle = team.shorts; ctx.fillRect(p.x - 13, p.y + 3 - bounce, 26, 10);
+  ctx.fillStyle = team.shorts; ctx.fillRect(p.x - 13.5, p.y + 3 - bounce, 27, 10);
   ctx.fillStyle = shirt;
-  ctx.beginPath(); ctx.roundRect(p.x - 16.5, p.y - 17 - bounce, 33, 22, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(8,30,40,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(p.x - 17.5, p.y - 18 - bounce, 35, 23, 7); ctx.fill();
+  // A pale rim lifts every kit off the turf under the floodlights, so teams read at sheet size.
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(8,30,40,0.5)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = shirtDark;
-  for (const sx of [-11, -2.5, 6]) ctx.fillRect(p.x + sx, p.y - 16 - bounce, 4.5, 20);
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(p.x - 16.5, p.y - 17 - bounce, 33, 3.5);
-  ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(p.x, p.y - 23 - bounce, 9.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.arc(p.x, p.y - 26.5 - bounce, 8, Math.PI, Math.PI * 2); ctx.fill();
-  ctx.font = 'bold 19px Arial'; ctx.textAlign = 'center';
-  ctx.strokeStyle = '#10222e'; ctx.lineWidth = 4;
-  ctx.strokeText(String(p.number), p.x, p.y - 1 - bounce);
-  ctx.fillStyle = team.number; ctx.fillText(String(p.number), p.x, p.y - 1 - bounce);
+  for (const sx of [-12, -3, 6]) ctx.fillRect(p.x + sx, p.y - 17 - bounce, 4.5, 21);
+  // One chest band names the side at a glance: Laneward gold, Pressford white, keepers plain.
+  if (!isGk) { ctx.fillStyle = p.team === 'LAN' ? '#ffd166' : '#ffffff'; ctx.fillRect(p.x - 17.5, p.y - 9 - bounce, 35, 4.5); }
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fillRect(p.x - 17.5, p.y - 18 - bounce, 35, 3.5);
+  ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(p.x, p.y - 24 - bounce, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.arc(p.x, p.y - 27.5 - bounce, 8.5, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center';
+  ctx.strokeStyle = '#10222e'; ctx.lineWidth = 5;
+  ctx.strokeText(String(p.number), p.x, p.y - 0.5 - bounce);
+  ctx.fillStyle = team.number; ctx.fillText(String(p.number), p.x, p.y - 0.5 - bounce);
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(p.x, p.y - 5 - bounce); ctx.lineTo(p.x + Math.cos(p.facing) * 24, p.y - 5 - bounce + Math.sin(p.facing) * 24); ctx.stroke();
   if (p.id === state.activeId && p.team === 'LAN') {
@@ -82,13 +86,19 @@ export function drawBall(ctx, state) {
   const shX = b.x + b.z * 0.22, shY = b.y + 6 + b.z * 0.05;
   ctx.fillStyle = `rgba(0,0,0,${shadowAlpha * 0.5})`; ctx.beginPath(); ctx.ellipse(shX, shY, BALL.radius * shadowScale * 1.6, 7 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = `rgba(0,0,0,${shadowAlpha})`; ctx.beginPath(); ctx.ellipse(shX, shY, BALL.radius * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
-  const by = b.y - b.z * 0.55, r = BALL.radius * (1 + b.z / 360);
+  const by = b.y - b.z * 0.55, r = BALL.radius * (1 + b.z / 250);
   if (b.z > 22) {
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
     ctx.beginPath(); ctx.moveTo(b.x, by + r * 0.6); ctx.lineTo(shX, shY); ctx.stroke(); ctx.setLineDash([]);
   }
+  // A struck ball carries a warm halo so it reads at speed against the lit turf.
+  if (isShot || isCorner || speed > 280) {
+    const halo = ctx.createRadialGradient(b.x, by, r * 0.4, b.x, by, r * 2.3);
+    halo.addColorStop(0, 'rgba(255,209,102,0.5)'); halo.addColorStop(1, 'rgba(255,209,102,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(b.x, by, r * 2.3, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, by, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.strokeStyle = '#14181d'; ctx.lineWidth = 2.6; ctx.stroke();
   const phase = b.spinPhase || 0;
   ctx.fillStyle = '#1b1b1b';
   for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + phase; ctx.beginPath(); ctx.arc(b.x + Math.cos(a) * r * 0.55, by + Math.sin(a) * r * 0.55, r * 0.22, 0, Math.PI * 2); ctx.fill(); }
@@ -108,11 +118,12 @@ export function drawBall(ctx, state) {
   }
   if (b.z >= 48 && (isShot || isCorner)) {
     const tag = isCorner ? 'CORNER DELIVERY' : 'BALL RISING';
-    ctx.font = 'bold 13px Arial';
-    const tw = ctx.measureText(tag).width + 18;
-    const tx = clamp(b.x - tw / 2, 8, 1280 - tw - 8), ty = by - r - 30;
-    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.roundRect(tx, ty, tw, 21, 6); ctx.fill();
-    ctx.fillStyle = '#123524'; ctx.textAlign = 'center'; ctx.fillText(tag, tx + tw / 2, ty + 15);
+    ctx.font = 'bold 15px Arial';
+    const tw = ctx.measureText(tag).width + 22;
+    const tx = clamp(b.x - tw / 2, 8, 1280 - tw - 8), ty = by - r - 34;
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.roundRect(tx, ty, tw, 24, 7); ctx.fill();
+    ctx.strokeStyle = '#123524'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#123524'; ctx.textAlign = 'center'; ctx.fillText(tag, tx + tw / 2, ty + 17);
   }
 }
 export function drawLanes(ctx, state) {

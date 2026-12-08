@@ -29,24 +29,27 @@ export function drawTicker(ctx, state) {
 // Headline as a lower-third above the ticker: clear of the boards and the top crowd.
 export function drawHeadline(ctx, state) {
   if (!state.headline) return;
-  ctx.fillStyle = 'rgba(4,18,28,0.92)'; ctx.fillRect(340, 552, 600, 50);
-  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(340, 552, 600, 50);
+  ctx.fillStyle = 'rgba(4,18,28,0.92)'; ctx.fillRect(340, 560, 600, 46);
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(340, 560, 600, 46);
   ctx.fillStyle = '#ffd166'; ctx.font = 'bold 23px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(state.headline.text, 640, 578);
-  ctx.fillStyle = '#ffffff'; ctx.font = '13px Arial'; ctx.fillText(state.headline.sub || '', 640, 596);
+  ctx.fillText(state.headline.text, 640, 585);
+  ctx.fillStyle = '#ffffff'; ctx.font = '13px Arial'; ctx.fillText(state.headline.sub || '', 640, 601);
 }
 export function drawBanner(ctx, state) {
   if (!state.banner) return;
   const big = state.banner.text === 'GOAL!' || state.banner.text === 'FULL TIME';
   ctx.textAlign = 'center';
   if (big) {
-    ctx.fillStyle = 'rgba(255,209,102,0.95)';
-    ctx.fillRect(340, 288, 600, 116);
-    ctx.fillStyle = '#123524'; ctx.font = 'bold 62px Arial';
-    ctx.fillText(state.banner.text, 640, 354);
-    ctx.font = 'bold 20px Arial';
+    // A broadcast flash panel, narrower than the old slab, so the pitch stays in the moment.
+    ctx.fillStyle = 'rgba(4,18,28,0.94)';
+    ctx.fillRect(380, 292, 520, 106);
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.strokeRect(380, 292, 520, 106);
+    ctx.fillStyle = '#12c9b8'; ctx.fillRect(380, 292, 520, 6);
+    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 58px Arial';
+    ctx.fillText(state.banner.text, 640, 356);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Arial';
     // The GOAL banner always renders the score from live state, never a stored string.
-    ctx.fillText(state.banner.text === 'GOAL!' ? scoreLine(state) : (state.banner.sub || ''), 640, 388);
+    ctx.fillText(state.banner.text === 'GOAL!' ? scoreLine(state) : (state.banner.sub || ''), 640, 386);
   } else {
     ctx.fillStyle = 'rgba(4,18,28,0.9)';
     ctx.fillRect(380, 606, 520, 40);

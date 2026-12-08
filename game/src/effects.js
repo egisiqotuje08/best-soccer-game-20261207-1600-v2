@@ -69,15 +69,15 @@ export function drawCrowd(ctx, state, time) {
     const surge = Math.min(1, energy * wave * 1.6 + (energy > 0.8 ? 0.35 : 0));
     drawFan(ctx, fan, fan.x, fan.y, jump, surge);
   }
-  // A giant supporter banner ripples along the near stand, lifted higher as the surge builds.
-  const bannerY = 622 - energy * 4, wave = Math.sin(time * 5) * (1 + energy * 2);
-  ctx.fillStyle = '#0fb5a8';
-  ctx.beginPath();
-  ctx.moveTo(470, bannerY + wave); ctx.lineTo(810, bannerY - wave); ctx.lineTo(810, bannerY + 17 - wave); ctx.lineTo(470, bannerY + 17 + wave);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
-  ctx.fillText('LANEWARD — SHAPE THE MOVE', 640, bannerY + 13);
+  // A tifo of teal, gold and white cards ripples through the near stand as the surge builds:
+  // the home end's identity in colour alone, no strip of text across the frame.
+  const tifoY = 614 - energy * 3;
+  const cardColors = ['#12c9b8', '#ffd166', '#f8f9fa', '#12c9b8', '#0a8a7d'];
+  for (let i = 0; i < 34; i++) {
+    const lift = Math.sin(time * 5 + i * 0.55) * (1 + energy * 2.4);
+    ctx.fillStyle = cardColors[i % cardColors.length];
+    ctx.fillRect(472 + i * 10, tifoY + lift, 9, 19);
+  }
   if (state.confetti) for (const c of state.confetti) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.color; ctx.fillRect(-5.5, -2.8, 11, 5.6); ctx.restore();
   }

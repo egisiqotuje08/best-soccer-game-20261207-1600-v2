@@ -2,8 +2,8 @@
 export const VIEW = { width: 1280, height: 720 };
 export const PITCH = { x: 96, y: 116, width: 1088, height: 500, goalMouth: 92, goalDepth: 26 };
 export const MATCH_SECONDS = 180; // two 90-second halves, shown as a 90:00 clock
-export const TEAM_HOME = { key: 'LAN', name: 'Laneward FC', short: 'LAN', shirt: '#0fb5a8', shirtDark: '#078478', shorts: '#083b4c', socks: '#e8fff9', number: '#ffffff' };
-export const TEAM_AWAY = { key: 'PRE', name: 'Pressford United', short: 'PRE', shirt: '#ff5d47', shirtDark: '#d93a26', shorts: '#ffffff', socks: '#ff5d47', number: '#ffffff' };
+export const TEAM_HOME = { key: 'LAN', name: 'Laneward FC', short: 'LAN', shirt: '#12c9b8', shirtDark: '#0a8a7d', shorts: '#083b4c', socks: '#e8fff9', number: '#ffffff' };
+export const TEAM_AWAY = { key: 'PRE', name: 'Pressford United', short: 'PRE', shirt: '#ff6a4d', shirtDark: '#d93a26', shorts: '#ffffff', socks: '#ff6a4d', number: '#ffffff' };
 // The cup run: three knockout rounds under the lights, each opponent pressing harder than the last.
 export const CUP_ROUNDS = [
   { name: 'Quarter-final', opp: 'Pressford United', oppShort: 'PRE' },
@@ -40,7 +40,7 @@ export const FORMATIONS = {
   '3-5-2': { blurb: 'wingbacks own the flanks', slots: { 1: [0.035, 0.50], 2: [0.17, 0.22], 4: [0.15, 0.50], 5: [0.17, 0.78], 3: [0.34, 0.08], 7: [0.34, 0.92], 6: [0.38, 0.50], 8: [0.46, 0.30], 10: [0.46, 0.70], 11: [0.58, 0.38], 9: [0.58, 0.62] } },
 };
 export const FORMATION_NAMES = Object.keys(FORMATIONS);
-export const BALL = { radius: 14.5, friction: 0.32, passSpeed: 520, shotSpeed: 760, gravity: 900 };
+export const BALL = { radius: 15.5, friction: 0.32, passSpeed: 520, shotSpeed: 760, gravity: 900 };
 export function pitchPoint(fx, fy) { return { x: PITCH.x + fx * PITCH.width, y: PITCH.y + fy * PITCH.height }; }
 export function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
 export function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }

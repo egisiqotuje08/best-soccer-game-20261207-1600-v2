@@ -25,11 +25,13 @@ export function drawScoreboard(ctx, state) {
   ctx.fillText(state.phase === 'fulltime' ? 'FULL TIME' : state.phase === 'halftime' ? 'HALF TIME' : `${state.half === 1 ? '1ST' : '2ND'} HALF · ${DIFFICULTY[state.difficulty].name.toUpperCase()}`, x + w - 14, y + 24);
   ctx.textAlign = 'center';
   ctx.fillStyle = TEAM_HOME.shirt; ctx.font = 'bold 27px Arial';
-  ctx.fillText('LANEWARD FC', x + 150, y + 58);
+  ctx.fillText('LANEWARD FC', x + 150, y + 56);
+  ctx.fillRect(x + 55, y + 62, 190, 5); // home colour bar under the name
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px Arial';
   ctx.fillText(`${state.score.LAN} - ${state.score.PRE}`, 640, y + 60);
   ctx.fillStyle = TEAM_AWAY.shirt; ctx.font = 'bold 27px Arial';
-  ctx.fillText((state.oppName || TEAM_AWAY.name).toUpperCase(), x + w - 150, y + 58);
+  ctx.fillText((state.oppName || TEAM_AWAY.name).toUpperCase(), x + w - 150, y + 56);
+  ctx.fillRect(x + w - 245, y + 62, 190, 5); // away colour bar under the name
   ctx.fillStyle = '#ffd166'; ctx.font = 'bold 21px Arial';
   ctx.fillText(matchClockText(state), 640, y + 26);
   // Slim strip: possession bar, xG race, corners/fouls, formation and weather in one row.

@@ -31,3 +31,18 @@ Catatan tabrakan: agen reviser cron menulis file paralel (hud.js/scoreboard.js/s
 - Staging goal via awardGoal dari 2-1; net ripple crest t=0,5 bulge keluar 36px; BALL RISING tag; label OFFSIDE LINE 16px sesudah officials; linesmen di dalam pitch.
 - Screenshot baru: 1-cover, 2-corner, 3-goal, 4-fulltime; sheet run-20261208-0748/soccer-sheet-r2.jpg. Sim 25 assertion 2× ALL PASS; kit check dossier sukses.
 - Gate: prejudge ≥9,9 + BT ≥0,75 pada commit 114cd37 menunggu penilaian koordinator dari bukti mentah. Detail di GATE.md putaran 2.
+
+## Iterasi R5 — 8 Des 2026 11:37–11:45 WIB (repair c4 dari regresi R4 4b5e3d0)
+Model penulis: sesi builder Muse (koordinasi+ideasi+eksekusi render di sesi ini); tidak ada panggilan model eksternal — tunnel 9Router 127.0.0.1:20127 mati sepanjang iterasi (curl 000), jadi prejudge/duel R5 tidak dijalankan di sini. Routing Bos: Soccer builder mlai/mlai-code hemat, prejudge mmg/MiniMax-M3.1-Flash — gate dijalankan koordinator saat tunnel hidup (skrip siap: run-20261208-0948/soccer-gate-r5.py, prejudge mmg 3 reps + duel 8 refs dua urutan).
+Pemicu: R4 prejudge mmg 89 (c4=15) — "pitch cluttered by a large watermark title and a promo banner, broadcast look less distinctive".
+Perubahan (render saja, gameplay c1–c3 tidak disentuh):
+1. Watermark "LANEWARD CUP" tengah pitch dihapus total (pitch-render.js); tengah pitch bersih, hanya marking + worn patches samar.
+2. Strip promosi "LANEWARD — SHAPE THE MOVE" di bawah dihapus (effects.js) → diganti tifo kartu teal/emas/putih beriak di tribun dekat: identitas home end lewat warna, tanpa teks menimpa frame.
+3. Identitas broadcast malam: surround radial navy gelap + sheen diagonal floodlight di turf, checker lebih kontras (#156638/#208a47), garis 3,5px, vignette diperkuat 0,44; boards disederhanakan 4→2 papan ramping (LANEWARD PARK/PRESSFORD) di celah scorebug–touchline, tidak lagi menimpa pitch.
+4. Kit terbaca sekilas: shirt 35px + rim terang, chest band penanda tim (LAN emas, PRE putih), nomor punggung 22px outline 5px, warna kit lebih terang (LAN #12c9b8, PRE #ff6a4d).
+5. Bola terbaca saat BALL RISING: radius 15,5, skala naik 1+z/250, halo emas untuk shot/corner/kecepatan >280, outline 2,6px, tag BALL RISING 15px.
+6. Panel GOAL broadcast: slab kuning 600px → panel navy 520×106 border emas + aksen teal, teks GOAL! emas; pitch tetap terlihat di momen gol. Scorebug: color bar di bawah nama tim; headline lower-third dirampingkan (46px, y560).
+Dipertahankan: cup ladder QF/SF/Final, checker pitch, setpieces (corner/wall/cards/subs), awardGoal staging, scorebug tunggal, offside line, menu screenshot; cover tetap momen top-corner keeper beaten.
+Uji: node --check 19/19 OK; capture CDP 1280×720 4 screenshot nol console error, dicek visual satu per satu; playtest CDP (kickoff→gerak→pass→charge shot) pertandingan berjalan (free-kick wall terbentuk), nol error; kit run MAKEFUN_OUTPUT_DIR=/tmp/soccer-r5-out node main.ts sukses 4 images.
+Bukti: screenshots/1-cover.jpg, 2-menu.jpg, 3-goal.jpg, 4-fulltime.jpg (repo); run-20261208-0948/soccer-sheet-r5.jpg (768×576) + soccer-outline-r5.txt + soccer-gate-r5.py/.log.
+Gate R5: BELUM terukur (tunnel mati) — target prejudge ≥99 + BT ≥0,75 belum terbukti; jangan submit sebelum koordinator menjalankan gate dari bukti mentah. GATE.md tidak diubah oleh iterasi ini.
