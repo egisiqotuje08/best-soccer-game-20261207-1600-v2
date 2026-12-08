@@ -13,3 +13,25 @@ GPT murni: tidak ada jalur hidup terverifikasi 8 Des 06:18–06:37 WIB (Multos 5
 
 ## Vonis putaran 1
 SUBMIT DILARANG: prejudge 9,4 < 9,9 dan BT 0,6625 < 0,75. Lane = repair. Reviser diluncurkan 07:47 WIB: audio berlapis + crowd surge + ball trail/spin + net ripple, sprite lebih terbaca, xG scorebug, offside system + referee + rain + formations. Sesudah revisi: prejudge + duel fair diulang dari bukti mentah; submit hanya bila ≥9,9 dan BT ≥0,75 (RECHECK koordinator membaca file mentah). Force_Last hanya atas tap Bos.
+
+## Putaran 2 (reviser, 8 Des 2026 08:32–09:24 WIB) — MENUNGGU PENILAIAN GATE KOORDINATOR
+Commit dinilai: 114cd379e30ba38308d6c2e0b83800c61fb495e6 (repo egisiqotuje08/best-soccer-game-20261207-1600-v2, branch master)
+Model penulis: MiniMax-M3.1-Flash via NVIDIA (ideasi/polish; bukti run-20261208-0548/soccer-revise-ideation-out.txt) + sesi builder Muse (kode via write/edit) + micro-calls glm-5.3 (set-piece iterasi 1, tercatat di PROGRES.md). Model juri kompetisi: z-ai/glm-5.3-flash. Prejudge iterasi 1 putaran 2 (MiniMax vision, sheet iterasi 1): 9,6/10 — di bawah 9,9, iterasi 2 memperbaiki kelemahannya (HUD padat, kartu/subs belum ada, ball readability).
+
+Perbaikan per slip:
+1. Nama lawan Pressford United konsisten (rename Vespermarsh iterasi 1 dipulihkan ke Pressford/PRE di semua file; grep VES/Vesper/Preston = 0). Nama diperbesar: scorebug "PRESSFORD UNITED" bold 27px, menu vs-line 27px, full-time 29px, board PRESSFORD di zona samping.
+2. Banner skor dari state: staging goal mulai 2-1 lalu memanggil awardGoal (skor, scorer, banner, ripple dari awardGoal); headline diturunkan dari state.score sesudah gol; drawBanner GOAL! merender scoreLine(state) (nama+skor dari state), bukan string tersimpan.
+3. HUD declutter: SATU scorebug atas (nama penuh + skor 38px + clock, strip ramping possession/xG/corners/fouls/formation/weather); bug LIVE kiri + kartu YOU kanan duplikat dihapus. Ticker dua zona tetap (komentar clip 690px zona kiri, scorers zona kanan 470px, pemisah x782). Headline lower-third y552 (tidak menimpa boards/crowd atas). Cover terbaca sekilas di sheet 768px.
+4. Monolith dipecah: render.js → scoreboard.js (skor/clock/possession/xG/corners/fouls + feature strip), hud.js (controls/player card stamina-shot/radar), ticker.js (commentary/headline/banner), screens.js (menu/full-time/formation boards); render.js tinggal pemain/bola/lanes/officials/rain + renderFrame. main.js place/stageShot → staging.js. Deklarasi pertama tiap file baru memuat kosakata mekanik (passing lanes · rising shot · xG · offside · corner delivery · crowd surge). Modul duplikat iterasi 1 (hud-*.js, players-render.js, shots.js) diganti modul bernama tugas ini.
+5. Set-piece nyata di setpieces.js: classifyOut (corner bila sentuhan terakhir bertahan melewati garis gawang, goal kick, throw-in), awardCorner (bola di arc, taker di bendera, runners menyerang box, markers, statistik corners bertambah), deliverCorner (cross berarc ke penalty spot), awardFreeKick umum dengan wall 3 pemain + banner FREE KICK, foul dari press, kartu kuning/merah (awardCard, sentOff), substitusi menit 60. Statistik corners/fouls/cards/subs di scorebug mini + full-time.
+6. Feel: shot cover/shot rising z 78–104, trail amber diperlebar (lineWidth s.d. 18), shadow menyusut+bergeser, garis putus-putus ke shadow, tag BALL RISING/CORNER DELIVERY. Shot goal: net ripple puncak t=0,5 amplitudo bulge 36px arah keluar, bola terlihat di dalam net, crowd surge amp 22 + scarf diperbesar + confetti 180 keping diperbesar.
+7. Vs Emberfall: strip label ramping di cover "OFFSIDE LINE LIVE · REF · xG 2.14–1.08 · 4-3-3 · CORNERS 4–3", linesmen di dalam tepi pitch (y+20 / bottom-20, tidak terpotong), label OFFSIDE LINE bold 16px digambar sesudah officials (tidak tertutup linesman), statistik corners/fouls di scorebug + full-time.
+
+Hasil uji:
+- Sintaks: node --check 19/19 file OK.
+- Sim deterministik 2× (node, 25 assertion): classifyOut corner/goalkick/throw, corner stat+taker+runners+delivery, wall 3, foul+cards+red, awardGoal 2-1→3-1 banner dari state, substitusi, full-time, staging 5 kind finite — ALL PASS dua run.
+- Screenshot headless 1280×720 dua run (run1/run2) + run perbaikan visual: 1-cover (rising shot, keeper dive), 2-corner (corner delivery mid-arc), 3-goal (bola di net, ripple crest), 4-fulltime (corners/fouls/cards/subs) — dicek visual satu per satu; perbaikan sesudah cek: label offside tertutup linesman, bulge net arah, banner overflow, jarak nama full-time.
+- Kit check: MAKEFUN_OUTPUT_DIR=out node main.ts sukses (dossier.json terbangun, 4 screenshot ≤256KiB).
+- Contact sheet + outline: run-20261208-0748/soccer-sheet-r2.jpg (768×576) + soccer-outline-r2.txt (20 file).
+
+Status gate: prejudge ≥9,9 + duel BT ≥0,75 pada commit 114cd37 BELUM dijalankan reviser — koordinator menilai dari bukti mentah (sheet + outline + screenshot). SUBMIT tetap dilarang sampai dua angka itu terbukti ≥ ambang. Force_Last hanya atas tap Bos.

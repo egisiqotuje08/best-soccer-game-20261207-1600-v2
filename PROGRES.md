@@ -22,3 +22,12 @@ Screenshot iterasi 1:
 - Dossier: `out/dossier.json` (19 file sumber, 98.175 B)
 
 Catatan tabrakan: agen reviser cron menulis file paralel (hud.js/scoreboard.js/screens.js/ticker.js/setpieces.js/staging.js, masih PRE/Pressford) di folder v2 pada 01:34–01:36 UTC dan menimpa render.js sekali. File paralel dikarantina ke `../soccer-r2-work/cron-quarantine-0135/` (dipindah, tidak dihapus), render.js dipulihkan dari snapshot; koordinator diminta menghentikan reviser cron agar tidak flip-flop.
+
+## Iterasi 2 — 8 Des 2026 09:05–09:24 WIB (gabungan dua reviser, commit 114cd37)
+- Nama lawan dipulihkan Pressford United/PRE (sesuai pemetaan koordinator), diperbesar di scorebug/menu/full-time/board.
+- Struktur modul bernama tugas: scoreboard.js, hud.js, ticker.js, screens.js, setpieces.js, staging.js; modul hud-*/players-render/shots iterasi 1 diganti.
+- Scorebug tunggal nama penuh + strip possession/xG/corners/fouls; feature strip OFFSIDE LINE LIVE; ticker dua zona; headline lower-third.
+- Set-piece: classifyOut + awardCorner/deliverCorner + free-kick wall 3 + kartu kuning/merah + substitusi menit 60; statistik corners/fouls/cards/subs.
+- Staging goal via awardGoal dari 2-1; net ripple crest t=0,5 bulge keluar 36px; BALL RISING tag; label OFFSIDE LINE 16px sesudah officials; linesmen di dalam pitch.
+- Screenshot baru: 1-cover, 2-corner, 3-goal, 4-fulltime; sheet run-20261208-0748/soccer-sheet-r2.jpg. Sim 25 assertion 2× ALL PASS; kit check dossier sukses.
+- Gate: prejudge ≥9,9 + BT ≥0,75 pada commit 114cd37 menunggu penilaian koordinator dari bukti mentah. Detail di GATE.md putaran 2.
