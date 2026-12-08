@@ -24,27 +24,28 @@ export function stageShot(state, kind) {
   state.scorers = [{ team: 'LAN', number: 9, minute: 23 }, { team: 'PRE', number: 10, minute: 41 }, { team: 'LAN', number: 7, minute: 58 }];
   state.commentary = '#9 strikes it first time — the keeper is at full stretch!';
   place(state, 'LAN-1', 0.06, 0.50, 0, 96); place(state, 'LAN-2', 0.24, 0.14, 0.2, 76); place(state, 'LAN-4', 0.26, 0.36, 0.2, 74);
-  place(state, 'LAN-5', 0.26, 0.64, -0.2, 70); place(state, 'LAN-3', 0.24, 0.86, -0.2, 72);
+  place(state, 'LAN-5', 0.26, 0.64, -0.2, 70); place(state, 'LAN-3', 0.20, 0.84, -0.2, 72);
   place(state, 'LAN-6', 0.44, 0.50, 0.1, 80); place(state, 'LAN-8', 0.52, 0.30, 0.1, 82); place(state, 'LAN-10', 0.54, 0.68, -0.1, 79);
   place(state, 'LAN-7', 0.87, 0.17, 0.3, 78); place(state, 'LAN-11', 0.85, 0.79, -0.3, 76);
   const striker = place(state, 'LAN-9', 0.80, 0.46, 0.05, 84);
   place(state, 'PRE-1', 0.955, 0.44, Math.PI, 92); place(state, 'PRE-2', 0.86, 0.16, Math.PI, 64); place(state, 'PRE-4', 0.86, 0.34, Math.PI, 66);
   place(state, 'PRE-5', 0.88, 0.62, Math.PI, 62); place(state, 'PRE-3', 0.84, 0.84, Math.PI, 63);
   place(state, 'PRE-6', 0.68, 0.48, Math.PI, 58); place(state, 'PRE-8', 0.64, 0.28, Math.PI, 60); place(state, 'PRE-10', 0.62, 0.70, Math.PI, 64);
-  place(state, 'PRE-7', 0.56, 0.14, Math.PI, 61); place(state, 'PRE-11', 0.58, 0.86, Math.PI, 59); place(state, 'PRE-9', 0.38, 0.58, Math.PI, 72);
+  place(state, 'PRE-7', 0.56, 0.14, Math.PI, 61); place(state, 'PRE-11', 0.60, 0.74, Math.PI, 59); place(state, 'PRE-9', 0.38, 0.58, Math.PI, 72);
   state.activeId = 'LAN-9';
   if (kind === 'cover') {
-    // Decisive moment: the rising shot beats the keeper at full stretch, crowd surging.
-    const bx = pitchPoint(0.988, 0.50);
-    state.ball = { x: bx.x, y: bx.y, vx: 640, vy: -60, z: 78, vz: 260, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 11, spinPhase: 2.3 };
-    for (let i = 0; i < 30; i++) state.ball.trail.push({ x: striker.x + 20 + i * 6.3, y: striker.y + i * 0.62, z: i * 2.7 });
+    // Decisive moment: the rising shot is already past the keeper's gloves into the top corner,
+    // the keeper at full stretch below it, crowd surging, combo ribbon still glowing.
+    const bx = pitchPoint(0.986, 0.44);
+    state.ball = { x: bx.x, y: bx.y, vx: 640, vy: -60, z: 82, vz: 260, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 11, spinPhase: 2.3 };
+    for (let i = 0; i < 30; i++) state.ball.trail.push({ x: striker.x + 20 + i * 6.3, y: striker.y - i * 1.1, z: i * 2.8 });
     striker.vx = 165; striker.vy = -30;
-    const keeper = place(state, 'PRE-1', 0.968, 0.465, Math.PI, 92);
+    const keeper = place(state, 'PRE-1', 0.938, 0.50, Math.PI, 92);
     keeper.dive = true; keeper.diveDir = 1;
     state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.52, 0.30), pitchPoint(0.66, 0.44), pitchPoint(0.74, 0.50), { x: striker.x, y: striker.y }] };
     state.headline = { text: 'TOP CORNER — KEEPER BEATEN', sub: '#9 lets fly first time · 67th minute' };
     state.banner = null;
-    state.crowdEnergy = 0.95;
+    crowdReact(state, 0.95);
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
   } else if (kind === 'corner' || kind === 'lanes' || kind === 'setpiece') {
     // Corner delivery frozen mid-arc: taker at the flag, runners attacking the penalty spot.
