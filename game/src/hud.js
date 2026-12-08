@@ -1,27 +1,38 @@
-// Slim match-centre strip: compact active-player card, one stamina bar and tucked radar.
-export const HUD_VOCAB = 'passing lanes · rising shot · xG · offside · corner delivery · crowd surge';
+// Restrained bottom strip: player number/role, stamina and a compact radar.
+export const HUD_VOCAB = 'player role · stamina · radar';
+
 import { PITCH, TEAM_HOME } from './config.js';
 import { ballOwner } from './state.js';
 import { proj } from './projection.js';
 
-export const STRIP_Y = 676, STRIP_H = 44;
+export const STRIP_Y = 676;
+export const STRIP_H = 44;
+
 const AMBER = '#f4bd55';
 
 export function drawHud(ctx, state, input) {
   if (state.phase === 'menu' || state.paused) {
     ctx.fillStyle = 'rgba(5,19,31,.96)';
     ctx.fillRect(0, 692, 1280, 28);
+
     ctx.fillStyle = AMBER;
     ctx.fillRect(0, 692, 1280, 2);
+
     ctx.fillStyle = '#dcebf2';
     ctx.font = 'bold 10px "Arial Narrow",Arial,sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('WASD MOVE · MOUSE AIM · CLICK PASS · E THROUGH BALL · HOLD CLICK / K SHOOT · SHIFT SPRINT / PRESS · Q SWITCH · P PAUSE · R RESTART', 640, 710);
+    ctx.fillText(
+      'WASD MOVE · MOUSE AIM · CLICK PASS · E THROUGH BALL · HOLD CLICK / K SHOOT · SHIFT SPRINT / PRESS · Q SWITCH · P PAUSE · R RESTART',
+      640,
+      710
+    );
   }
 
   if (!state.charging) return;
+
   const owner = ballOwner(state);
   if (!owner) return;
+
   const c = proj(owner.x, owner.y);
   const y = c.y - 59 * c.s;
 
@@ -29,6 +40,7 @@ export function drawHud(ctx, state, input) {
   ctx.beginPath();
   ctx.roundRect(c.x - 35, y, 70, 10, 3);
   ctx.fill();
+
   ctx.fillStyle = state.charge > .8 ? '#ff6a4d' : AMBER;
   ctx.beginPath();
   ctx.roundRect(c.x - 33, y + 2, 66 * state.charge, 6, 2);
@@ -66,6 +78,7 @@ export function drawPlayerCard(ctx, state) {
   ctx.fillStyle = TEAM_HOME.shirt;
   cutChip(ctx, x, y, 36, 34);
   ctx.fill();
+
   ctx.strokeStyle = AMBER;
   ctx.lineWidth = 1.2;
   cutChip(ctx, x, y, 36, 34);
@@ -90,31 +103,37 @@ export function drawPlayerCard(ctx, state) {
   ctx.font = 'bold 14px "Arial Narrow",Arial,sans-serif';
   ctx.fillText(`#${active.number}  ${active.role}`, 58, STRIP_Y + 18);
 
-  const combo = state.combo && state.combo.count >= 2 ? `  ·  COMBO ×${state.combo.count}` : '';
-  ctx.fillStyle = '#91afbd';
-  ctx.font = 'bold 9px "Arial Narrow",Arial,sans-serif';
-  ctx.fillText(`${active.hasBall ? 'ON THE BALL' : 'LANE RUN'}${combo}`, 58, STRIP_Y + 33);
+  const bx = 58;
+  const by = STRIP_Y + 27;
+  const barX = bx + 54;
+  const barW = 192;
+  const stamina = Math.max(0, Math.min(100, active.stamina));
 
-  const bx = 214;
-  const by = STRIP_Y + 13;
   ctx.fillStyle = '#9db8c5';
   ctx.font = 'bold 9px "Arial Narrow",Arial,sans-serif';
   ctx.fillText('STAMINA', bx, by + 6);
 
   ctx.fillStyle = 'rgba(255,255,255,.13)';
   ctx.beginPath();
-  ctx.roundRect(bx + 50, by, 126, 8, 4);
+  ctx.roundRect(barX, by, barW, 8, 4);
   ctx.fill();
 
-  ctx.fillStyle = active.stamina > 30 ? '#82e9a8' : '#ff6a4d';
+  ctx.fillStyle = stamina > 30 ? '#82e9a8' : '#ff6a4d';
   ctx.beginPath();
-  ctx.roundRect(bx + 50, by, 126 * Math.max(0, active.stamina) / 100, 8, 4);
+  ctx.roundRect(barX, by, barW * stamina / 100, 8, 4);
   ctx.fill();
+
+  ctx.fillStyle = '#dcebf2';
+  ctx.font = 'bold 9px "Arial Narrow",Arial,sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${Math.round(stamina)}%`, barX + barW + 30, by + 7);
 }
 
 export function drawRadar(ctx, state) {
-  // Smaller, unframed radar tucked into the strip's right end.
-  const rx = 1110, ry = STRIP_Y + 7, rw = 156, rh = 30;
+  const rx = 1110;
+  const ry = STRIP_Y + 7;
+  const rw = 156;
+  const rh = 30;
 
   ctx.fillStyle = 'rgba(13,83,55,.68)';
   ctx.fillRect(rx, ry, rw, rh);
@@ -123,6 +142,7 @@ export function drawRadar(ctx, state) {
   ctx.beginPath();
   ctx.rect(rx, ry, rw, rh);
   ctx.clip();
+
   ctx.strokeStyle = 'rgba(255,255,255,.06)';
   ctx.lineWidth = 6;
   for (let i = -rh; i < rw + rh; i += 23) {
@@ -139,6 +159,7 @@ export function drawRadar(ctx, state) {
   ctx.moveTo(rx + rw / 2, ry);
   ctx.lineTo(rx + rw / 2, ry + rh);
   ctx.stroke();
+
   ctx.beginPath();
   ctx.ellipse(rx + rw / 2, ry + rh / 2, 8, 5, 0, 0, Math.PI * 2);
   ctx.stroke();
@@ -148,10 +169,18 @@ export function drawRadar(ctx, state) {
 
   for (const p of state.players) {
     if (p.sentOff) continue;
+
     ctx.fillStyle = p.team === 'LAN' ? '#12c9b8' : '#ff6a4d';
     ctx.beginPath();
-    ctx.arc(px(p.x), py(p.y), p.id === state.activeId ? 3 : 2, 0, Math.PI * 2);
+    ctx.arc(
+      px(p.x),
+      py(p.y),
+      p.id === state.activeId ? 3 : 2,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
+
     if (p.id === state.activeId) {
       ctx.strokeStyle = AMBER;
       ctx.lineWidth = 1;
