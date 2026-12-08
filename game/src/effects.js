@@ -7,6 +7,9 @@ export function createCrowd(seed = 1) {
   for (let row = 0; row < 4; row++) for (let i = 0; i < 150; i++) {
     fans.push({ x: 30 + i * 8.2 + rand() * 3, row, top: row < 2, color: colors[Math.floor(rand() * colors.length)], phase: rand() * Math.PI * 2, arm: rand() });
   }
+  for (let col = 0; col < 4; col++) for (let i = 0; i < 62; i++) {
+    fans.push({ side: col < 2 ? 'left' : 'right', col: col % 2, y: 120 + i * 8.4 + rand() * 3, color: colors[Math.floor(rand() * colors.length)], phase: rand() * Math.PI * 2, arm: rand() });
+  }
   return fans;
 }
 export function crowdReact(state, energy) {
@@ -30,6 +33,14 @@ export function drawCrowd(ctx, state, time) {
   if (!state.crowd) state.crowd = createCrowd(state.seed);
   const bounce = state.crowdEnergy;
   for (const fan of state.crowd) {
+    if (fan.side) {
+      const baseX = fan.side === 'left' ? 22 + fan.col * 20 : 1238 - fan.col * 20;
+      const jumpS = Math.max(0, Math.sin(time * (4 + bounce * 6) + fan.phase)) * (2 + bounce * 6);
+      ctx.fillStyle = fan.color;
+      ctx.beginPath(); ctx.arc(baseX, fan.y - jumpS, 3.4, 0, Math.PI * 2); ctx.fill();
+      if (bounce > 0.6 && fan.arm > 0.4) { ctx.fillRect(baseX - 5, fan.y - jumpS - 7, 2, 6); ctx.fillRect(baseX + 3, fan.y - jumpS - 7, 2, 6); }
+      continue;
+    }
     const baseY = fan.top ? 18 + fan.row * 17 : 652 + (fan.row - 2) * 17;
     const jump = Math.max(0, Math.sin(time * (4 + bounce * 6) + fan.phase)) * (2 + bounce * 7);
     ctx.fillStyle = fan.color;

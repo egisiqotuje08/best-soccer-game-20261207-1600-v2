@@ -16,6 +16,9 @@ export function awardGoal(state, teamKey) {
   state.phase = 'goal'; state.phaseTimer = 2.4;
   const scorer = state.players.find((p) => p.id === state.ball.shotBy) || state.players.find((p) => p.team === teamKey && p.role === 'FW');
   if (scorer) scorer.celebrate = 2.4;
+  const minute = Math.max(1, Math.round((state.elapsed / MATCH_SECONDS) * 90));
+  state.scorers = [...(state.scorers || []), { team: teamKey, number: scorer ? scorer.number : 9, minute }];
+  state.commentary = `GOAL! #${scorer ? scorer.number : 9} scores for ${teamKey === 'LAN' ? 'Laneward' : 'Pressford'} — the crowd is on its feet!`;
   state.banner = { text: 'GOAL!', sub: `${teamKey === 'LAN' ? 'Laneward FC' : 'Pressford United'} ${state.score.LAN} - ${state.score.PRE}`, timer: 2.4 };
   crowdReact(state, teamKey === 'LAN' ? 1 : 0.55);
   state.kickoffTeam = teamKey === 'LAN' ? 'PRE' : 'LAN';

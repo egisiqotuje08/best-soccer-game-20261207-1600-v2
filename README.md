@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/egisiqotuje08/best-soccer-game-20261207-1600/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/egisiqotuje08/best-soccer-game-20261207-1600/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-A complete 7v7 soccer game for the desktop browser: Laneward FC (teal) vs Pressford United (coral) in a full 90-minute cup night played in 3 minutes — kickoff, two halves, half-time, goals, celebrations, full time, rematch.
+A complete 11v11 soccer game for the desktop browser: Laneward FC (teal) vs Pressford United (coral) in a full 90-minute cup night played in 3 minutes — kickoff, two halves, half-time, goals, celebrations, full time, rematch. Broadcast presentation: live scorebug with possession and xG, player card, radar minimap, commentary ticker and scorers strip, all driven by the real match state.
 
 ## Why it plays differently
 

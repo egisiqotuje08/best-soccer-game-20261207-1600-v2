@@ -12,6 +12,10 @@ export function shootBall(state, shooter, aim, charge) {
   state.ball.vz = 260 + 420 * power; state.ball.z = Math.max(state.ball.z, 3);
   state.ball.shotBy = shooter.id; state.ball.passTargetId = null;
   state.stats[shooter.team].shots += 1; state.lastTouch = shooter.team;
+  const goalX = shooter.team === 'LAN' ? PITCH.x + PITCH.width : PITCH.x;
+  const distGoal = Math.hypot(goalX - shooter.x, 366 - shooter.y);
+  state.stats[shooter.team].xg = (state.stats[shooter.team].xg || 0) + clamp(0.85 - distGoal / 1500, 0.04, 0.8);
+  state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — it is rising toward the corner!`;
   return true;
 }
 export function integrateBall(state, dt) {

@@ -73,3 +73,12 @@ LANEWARD makes "shaping a move" a visible, playable system: passing lanes are dr
 
 ## Format limits (from kit)
 Static game/ (index.html, no network), main.ts copies game/+screenshots/ to /output + dossier.json via vendor/makefun-game.ts (kit copy unchanged). 4 screenshots max, each <=256KiB, long side <=1280, short >=480. Keyboard+mouse. English UI (brief is English).
+
+## Addendum 2026-12-08 07:05 WIB — field crosscheck vs strongest refs (coordinator intel)
+Refs harvested to hidden_files/run-20261208-0548/soccer-refs/ (8 sheets). Strongest: Emberfall Cup: Night League (miltrone2026) — broadcast cover: 11v11 numbered players, scorebug with possession/xG, player stamina card, radar minimap, commentary ticker, crowd frame, ball flying at goal with GK dive. Floodlight Derby and MIDNIGHT CUP confirm the same bar (articulated players, crowd frame on all sides, headline moment).
+Crosscheck response (all real systems, driven by match state, not decoration):
+- Upgraded 7v7 -> full 11v11 numbered teams with articulated players (run-cycle legs, striped kits, GK dive pose).
+- Broadcast layer added: LIVE scorebug (score, clock, possession %, xG computed per shot), player card (number/role/speed/stamina/shot bars), radar minimap (real positions), commentary ticker (event-driven text), scorers strip, headline banner for the decisive moment, crowd frame on all four sides, floodlight glow.
+- Cover changed to the decisive moment: shot rising into the top corner at the goal mouth, GK at full stretch, arc trail, crowd surging — full pitch + both goals + scoreboard still in frame. Shot 2 now proves criterion 2 (dashed passing lanes to #7/#11 + lane-combo ribbon + press shape). Shot 3 goal+crowd, shot 4 full-time unchanged in role.
+- Verified readable at 768px wide (downscaled preview inspected): score, clock, ball-at-goal, GK dive and headline all read at a glance.
+Decisive dimension vs Emberfall: Emberfall shows a shot moment; LANEWARD shows the shot moment AND the visible lane system that created it (lanes + combo ribbon + stamina economy in shot 2 and the combo tag on the cover), which is criterion 2 evidence Emberfall's sheet does not carry.

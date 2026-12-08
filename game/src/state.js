@@ -16,8 +16,10 @@ export function createMatchState(difficulty = 2) {
     score: { LAN: 0, PRE: 0 }, players, activeId: 'LAN-8', lastTouch: 'LAN',
     ball: { x: 640, y: 366, vx: 0, vy: 0, z: 0, vz: 0, ownerId: null, trail: [] },
     combo: { count: 0, timer: 0, ribbon: [] }, charge: 0, charging: false,
-    stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0 } },
-    banner: null, crowdEnergy: 0.25, seed: 1, message: 'Press ENTER or click to kick off' };
+    stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0 } },
+    banner: null, crowdEnergy: 0.25, seed: 1, message: 'Press ENTER or click to kick off',
+    commentary: 'Welcome to Laneward Park — Laneward FC host Pressford United under the lights.',
+    scorers: [], headline: null };
 }
 export function resetKickoff(state, teamKey) {
   for (const p of state.players) { p.x = p.homeX; p.y = p.homeY; p.vx = 0; p.vy = 0; p.hasBall = false; p.celebrate = 0; }
